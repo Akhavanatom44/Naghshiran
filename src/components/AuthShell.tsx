@@ -20,7 +20,7 @@ export default function AuthShell({ children }: { children: ReactNode }) {
     <main className="mx-auto w-full max-w-5xl px-4 py-8 sm:py-14">
       <div className="glass-card fade-in-up overflow-hidden rounded-[1.75rem] shadow-[0_30px_80px_-30px_rgba(2,8,20,0.9)] md:grid md:grid-cols-5">
         {/* brand panel (desktop) */}
-        <aside className="relative hidden flex-col justify-between overflow-hidden bg-gradient-to-b from-[#0e1c33] to-[#0a1322] p-8 md:flex md:col-span-2">
+        <aside className="dk-dark relative hidden flex-col justify-between overflow-hidden bg-gradient-to-b from-[#ef394e] to-[#a4102a] p-8 md:flex md:col-span-2">
           <div className="blueprint-grid absolute inset-0 opacity-70" />
           <div className="pointer-events-none absolute -left-16 -top-16 h-56 w-56 rounded-full bg-amber-500/10 blur-3xl" />
           <div className="pointer-events-none absolute -bottom-20 -right-10 h-56 w-56 rounded-full bg-teal-400/10 blur-3xl" />

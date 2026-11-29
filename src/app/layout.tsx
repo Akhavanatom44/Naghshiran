@@ -9,7 +9,6 @@ import MobileNav from "@/components/MobileNav";
 import CartToast from "@/components/CartToast";
 import CartSummaryBar from "@/components/CartSummaryBar";
 import Footer from "@/components/Footer";
-import GlowBackground from "@/components/GlowBackground";
 
 /* Self-hosted Vazirmatn (variable weight 100–900) — served from our own
    origin so mobile visitors never wait on a third-party font CDN. */
@@ -23,7 +22,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover", // needed so env(safe-area-inset-*) works on notched phones
-  themeColor: "#0a1322",
+  themeColor: "#ffffff",
 };
 
 const publicSiteUrl = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "");
@@ -50,8 +49,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       className={vazirmatn.variable}
       data-scroll-behavior="smooth"
     >
-      <body className="relative min-h-dvh bg-[#0a1322] font-[family-name:var(--font-vazirmatn)] text-white antialiased">
-        <GlowBackground />
+      <body className="relative min-h-dvh bg-[#f0f0f1] font-[family-name:var(--font-vazirmatn)] text-[#23254e] antialiased">
         <AuthProvider>
           <CartProvider>
             <Navbar />

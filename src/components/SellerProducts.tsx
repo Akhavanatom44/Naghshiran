@@ -387,7 +387,7 @@ export default function SellerProducts() {
                   code={draft.code}
                   name={draft.name}
                   imageUrl={draft.imageUrl}
-                  className="h-40 w-40 rounded-xl bg-white object-contain"
+                  className="h-40 w-40 rounded-xl bg-[#fff] object-contain"
                 />
               )}
             </div>
@@ -433,7 +433,7 @@ export default function SellerProducts() {
                 code={p.code}
                 name={p.name}
                 imageUrl={p.imageUrl}
-                className="h-16 w-16 rounded-xl bg-white object-contain"
+                className="h-16 w-16 rounded-xl bg-[#fff] object-contain"
               />
               <div className="min-w-0 flex-1">
                 <p className="text-xs text-amber-200">

@@ -34,7 +34,7 @@ export default function MessageLink() {
   return (
     <Link
       href="/messages"
-      className="relative rounded-xl border border-white/10 bg-white/5 px-2 py-2 text-xs font-bold text-slate-200"
+      className="relative rounded-xl border border-white/10 bg-white/5 px-2 py-2 text-xs font-bold text-slate-700"
       aria-label={count ? `پیام‌ها، ${count} پیام جدید` : "پیام‌ها"}
     >
       پیام‌ها

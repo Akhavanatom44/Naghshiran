@@ -22,190 +22,77 @@ export type ProductForCard = {
   discountPercent?: number;
 };
 
-export default function ProductCard({
-  product,
-  index = 0,
-}: {
-  product: ProductForCard;
-  index?: number;
-}) {
+export default function ProductCard({ product, index = 0, compact = false }: { product: ProductForCard; index?: number; compact?: boolean }) {
   const router = useRouter();
   const { user, loading: authLoading } = useAuth();
-  const {
-    addItem,
-    updateQuantity,
-    getQuantity,
-    showToast,
-    ready: cartReady,
-  } = useCart();
+  const { addItem, updateQuantity, getQuantity, showToast, ready: cartReady } = useCart();
   const qty = getQuantity(product.id);
-  // One-off instruments whose price the shop has not set yet are shown as
-  // "استعلام قیمت" instead of a fake 0 تومان price and cannot be ordered.
+  // Instruments without a set price show "استعلام قیمت" and cannot be ordered.
   const priceOnRequest = product.price <= 0;
   const outOfStock = product.stock <= 0;
   const canPurchase = product.canPurchase !== false;
   const atStockLimit = qty >= Math.min(product.stock, 99);
+  const hasDiscount = !outOfStock && Boolean(product.discountPercent) && Boolean(product.originalPrice);
 
   const addOne = () => {
     if (!canPurchase) {
-      showToast(
-        "برای فعال‌سازی خرید، ابتدا کاتالوگ را به پایگاه داده متصل کنید",
-      );
+      showToast("برای فعال‌سازی خرید، ابتدا کاتالوگ را به پایگاه داده متصل کنید");
       return;
     }
     if (authLoading || !cartReady || outOfStock || atStockLimit) return;
-
+    const item = { productId: product.id, code: product.code, name: product.name, price: product.price, imageUrl: product.imageUrl, stock: product.stock };
     if (!user) {
-      savePendingCartProduct({
-        productId: product.id,
-        code: product.code,
-        name: product.name,
-        price: product.price,
-        imageUrl: product.imageUrl,
-        stock: product.stock,
-      });
-      // The query string is a fallback if sessionStorage is blocked or cleared.
-      // The post-auth handler re-fetches price and stock from the server.
+      savePendingCartProduct(item);
+      // The query string is a fallback if sessionStorage is blocked; the
+      // post-auth handler re-fetches price and stock from the server.
       router.push(`/login?next=%2F&add=${product.code}`);
       return;
     }
-
-    addItem(
-      {
-        productId: product.id,
-        code: product.code,
-        name: product.name,
-        price: product.price,
-        imageUrl: product.imageUrl,
-        stock: product.stock,
-      },
-      1,
-    );
+    addItem(item, 1);
     showToast(`«${product.name}» به سبد خرید اضافه شد`);
   };
 
-  const decOne = () => updateQuantity(product.id, qty - 1);
-
   return (
-    <article
-      className="product-card fade-in-up"
-      style={{ animationDelay: `${Math.min(index, 11) * 55}ms` }}
-    >
-      <div className="product-stage m-2 rounded-[1rem] sm:m-2.5">
-        <span className="ring-anim rounded-[1rem]" />
+    <article className={`group dk-card ${compact ? "dk-card-compact" : ""}`}>
+      <div className="dk-card-img">
+        {hasDiscount && <span className="dk-badge">{faNum(product.discountPercent!)}٪</span>}
+        {outOfStock && <span className="dk-soldout">ناموجود</span>}
         <ProductImage
           code={product.code}
           name={product.name}
           imageUrl={product.imageUrl}
           loading={index < 8 ? "eager" : "lazy"}
-          className="mix-blend-multiply h-full w-full rounded-[1rem] object-contain p-2.5 sm:p-3.5"
+          className="h-full w-full object-contain p-3 transition-transform duration-300 group-hover:scale-105"
         />
-        <span className="stage-inner-shadow rounded-[1rem]" />
-        <span className="stage-shine rounded-[1rem]" />
-
-        {product.category && (
-          <span className="absolute bottom-2.5 right-2.5 max-w-[62%] truncate rounded-full border border-slate-200/70 bg-white/90 px-2.5 py-1 text-[9px] font-bold text-slate-600 shadow-sm">
-            {product.category}
-          </span>
-        )}
-        {!outOfStock && Boolean(product.discountPercent) && (
-          <span className="absolute left-2.5 top-2.5 rounded-full bg-rose-600 px-2.5 py-1 text-[11px] font-black text-white">
-            {faNum(product.discountPercent!)}٪ تخفیف
-          </span>
-        )}
-        {outOfStock && (
-          <span className="absolute left-2.5 top-2.5 rounded-full bg-rose-600/90 px-2.5 py-1 text-[10px] font-bold text-white">
-            ناموجود
-          </span>
-        )}
       </div>
-
-      <div className="space-y-1.5 px-3.5 pb-4 pt-1 sm:px-4">
-        <h3 className="line-clamp-2 min-h-[2.7rem] text-sm font-extrabold leading-5 text-white sm:text-base sm:leading-6">
-          {product.name}
-        </h3>
-        <p className="text-[9px] text-[var(--muted)]">
-          تصویر نمایشی؛ ظاهر دقیق را پیش از خرید تأیید کنید
-        </p>
-        {/* The product code is part of the description text instead of an
-            overlay on the photo; three lines keep it readable. */}
-        <p className="line-clamp-3 min-h-[2.2rem] text-xs leading-5 text-[var(--muted)]">
-          {product.description || "بدون توضیحات"}
-        </p>
-        <div className="flex min-h-14 items-end justify-between gap-2 pb-2 pt-2">
-          <div className="min-w-0">
-            {product.originalPrice && (
-              <del
-                className="block text-xs text-[var(--muted)]"
-                aria-label="قیمت قبل از تخفیف"
-              >
-                {faNum(product.originalPrice)}
-              </del>
-            )}
-            <span className="whitespace-nowrap text-[15px] font-black text-amber-300 sm:text-lg">
-              {priceOnRequest ? "استعلام قیمت" : faNum(product.price)}
-            </span>
-          </div>
-          {!priceOnRequest && (
-            <span className="pb-1 text-xs font-bold text-[var(--muted)]">
-              تومان
-            </span>
+      <div className="flex flex-1 flex-col gap-1.5 px-3 pb-3 pt-1">
+        {product.category && <span className="text-[10px] font-bold text-slate-400">{product.category}</span>}
+        <h3 className="line-clamp-2 min-h-[2.6rem] text-[13px] font-extrabold leading-[1.3rem] text-slate-800">{product.name}</h3>
+        {!outOfStock && product.stock <= 3 && <span className="text-[11px] font-bold text-rose-600">تنها {faNum(product.stock)} عدد در انبار</span>}
+        <div className="mt-auto min-h-[3.2rem] pt-1 text-left" dir="ltr">
+          {priceOnRequest ? (
+            <span className="block text-right text-sm font-black text-slate-700" dir="rtl">استعلام قیمت</span>
+          ) : (
+            <>
+              {hasDiscount && <del className="block text-xs text-slate-400" dir="rtl" aria-label="قیمت قبل از تخفیف">{faNum(product.originalPrice!)}</del>}
+              <span className="text-[17px] font-black text-slate-900">{faNum(product.price)} <small className="text-[11px] font-bold text-slate-500">تومان</small></span>
+            </>
           )}
         </div>
         {priceOnRequest ? (
-          <a
-            href={STORE_PHONE_TEL}
-            aria-label={`استعلام قیمت ${product.name}`}
-            className="purchase-button block w-full rounded-xl py-3 text-center text-sm font-black"
-          >
-            برای استعلام قیمت تماس بگیرید
-          </a>
+          <a href={STORE_PHONE_TEL} aria-label={`استعلام قیمت ${product.name}`} className="dk-btn dk-btn-line">تماس برای استعلام قیمت</a>
         ) : qty === 0 ? (
-          <button
-            onClick={addOne}
-            disabled={outOfStock || !canPurchase || authLoading || !cartReady}
-            aria-label={`خرید محصول ${product.name}`}
-            title={
-              !user
-                ? "برای خرید، ابتدا وارد شوید یا ثبت‌نام کنید"
-                : "افزودن به سبد خرید"
-            }
-            className="purchase-button w-full rounded-xl py-3 text-sm font-black disabled:cursor-not-allowed disabled:opacity-40"
-          >
-            {outOfStock ? "ناموجود" : "خرید محصول"}
+          <button onClick={addOne} disabled={outOfStock || !canPurchase || authLoading || !cartReady} aria-label={`خرید محصول ${product.name}`}
+            title={!user ? "برای خرید، ابتدا وارد شوید یا ثبت‌نام کنید" : "افزودن به سبد خرید"} className="dk-btn dk-btn-red">
+            {outOfStock ? "ناموجود" : "افزودن به سبد خرید"}
           </button>
         ) : (
-          <div
-            className="flex w-full items-center justify-between rounded-xl border border-emerald-400/35 bg-emerald-400/10 p-1"
-            role="group"
-            aria-label={`تعداد ${product.name}`}
-          >
-            <button
-              onClick={addOne}
-              disabled={
-                !canPurchase ||
-                authLoading ||
-                !cartReady ||
-                atStockLimit ||
-                outOfStock
-              }
-              aria-label={`افزودن یک عدد ${product.name}`}
-              className="grid h-10 w-10 place-items-center rounded-lg bg-emerald-400/20 text-emerald-200 disabled:opacity-30"
-            >
+          <div className="flex items-center justify-between rounded-xl border border-emerald-500/40 bg-emerald-50 p-1" role="group" aria-label={`تعداد ${product.name}`}>
+            <button onClick={addOne} disabled={!canPurchase || authLoading || !cartReady || atStockLimit || outOfStock} aria-label={`افزودن یک عدد ${product.name}`} className="grid h-9 w-9 place-items-center rounded-lg bg-[#fff] text-emerald-700 shadow-sm disabled:opacity-30">
               <PlusIcon className="h-5 w-5" />
             </button>
-            <span
-              aria-live="polite"
-              className="text-base font-black text-emerald-100"
-            >
-              {faNum(qty)}
-            </span>
-            <button
-              onClick={decOne}
-              disabled={!cartReady}
-              aria-label={`کاهش یک عدد ${product.name}`}
-              className="grid h-10 w-10 place-items-center rounded-lg bg-white/5 text-slate-200"
-            >
+            <span aria-live="polite" className="text-base font-black text-emerald-800">{faNum(qty)}</span>
+            <button onClick={() => updateQuantity(product.id, qty - 1)} aria-label={`کم کردن یک عدد ${product.name}`} className="grid h-9 w-9 place-items-center rounded-lg bg-[#fff] text-rose-600 shadow-sm">
               <MinusIcon className="h-5 w-5" />
             </button>
           </div>

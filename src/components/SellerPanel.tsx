@@ -3,6 +3,7 @@ import { useState } from "react";
 import AdminDashboard from "./AdminDashboard";
 import SellerProducts from "./SellerProducts";
 import SellerMessages from "./SellerMessages";
+import AdminPricing from "./AdminPricing";
 
 export default function SellerPanel() {
   const [tab, setTab] = useState("orders");
@@ -22,6 +23,7 @@ export default function SellerPanel() {
           {[
             ["orders", "سفارش‌ها و فیش‌ها"],
             ["products", "مدیریت محصولات"],
+            ["pricing", "قیمت‌گذاری و تخفیفات"],
             ["messages", "پیام به مشتری"],
             ["security", "امنیت حساب"],
           ].map(([key, label]) => (
@@ -29,7 +31,7 @@ export default function SellerPanel() {
               key={key}
               onClick={() => setTab(key)}
               aria-pressed={tab === key}
-              className={`rounded-xl px-4 py-3 text-sm font-bold ${tab === key ? "bg-emerald-400/15 text-emerald-200 ring-1 ring-emerald-400/40" : "bg-white/5 text-slate-300"}`}
+              className={`rounded-xl px-4 py-3 text-sm font-bold ${tab === key ? "bg-emerald-400/15 text-emerald-200 ring-1 ring-emerald-400/40" : "bg-white/5 text-slate-600"}`}
             >
               {label}
             </button>
@@ -38,6 +40,7 @@ export default function SellerPanel() {
       </div>
       {tab === "orders" && <AdminDashboard />}
       {tab === "products" && <SellerProducts />}
+      {tab === "pricing" && <AdminPricing />}
       {tab === "messages" && <SellerMessages />}
       {tab === "security" && (
         <main className="mx-auto max-w-xl px-4 py-8">

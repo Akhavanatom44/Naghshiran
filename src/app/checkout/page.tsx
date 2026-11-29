@@ -296,7 +296,7 @@ export default function CheckoutPage() {
               کنید.
             </p>
             <div className="mt-5 rounded-xl bg-black/15 p-3">
-              <p className="mb-3 text-xs leading-6 text-slate-300">
+              <p className="mb-3 text-xs leading-6 text-slate-600">
                 اطلاعات زیر از حساب شما خوانده شده‌اند؛ در صورت نیاز مشخصات
                 گیرنده را اصلاح کنید. تکمیل این اطلاعات برای ارسال با پیک و
                 تحویل حضوری الزامی است.
