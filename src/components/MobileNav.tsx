@@ -26,7 +26,7 @@ export default function MobileNav() {
 
   return (
     <nav
-      className="fixed inset-x-0 bottom-0 z-50 border-t border-[rgba(148,184,220,0.16)] bg-white/95 shadow-[0_-6px_20px_-10px_rgba(35,37,78,.3)] backdrop-blur-xl md:hidden"
+      className="fixed inset-x-0 bottom-0 z-50 border-t border-[var(--border)] bg-[var(--surface)]/95 shadow-[0_-6px_20px_-10px_rgba(35,37,78,.3)] backdrop-blur-xl md:hidden"
       style={{ paddingBottom: "env(safe-area-inset-bottom, 0px)" }}
       aria-label="ناوبری موبایل"
     >
@@ -36,7 +36,7 @@ export default function MobileNav() {
             key={item.label + item.href}
             href={item.href}
             className={`relative flex flex-col items-center gap-1 py-2.5 text-[11px] font-bold transition ${
-              item.active ? "text-amber-400" : "text-[var(--muted)] active:text-white"
+              item.active ? "text-[#ef394e]" : "text-[var(--muted)] active:text-[var(--ink)]"
             }`}
           >
             <span className="relative">

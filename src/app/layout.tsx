@@ -47,9 +47,13 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       lang="fa"
       dir="rtl"
       className={vazirmatn.variable}
+      suppressHydrationWarning
       data-scroll-behavior="smooth"
     >
-      <body className="relative min-h-dvh bg-[#f0f0f1] font-[family-name:var(--font-vazirmatn)] text-[#23254e] antialiased">
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: 'try{if(localStorage.getItem("theme")==="dark")document.documentElement.dataset.theme="dark"}catch(e){}' }} />
+      </head>
+      <body className="relative min-h-dvh bg-[var(--bg)] font-[family-name:var(--font-vazirmatn)] text-[var(--ink)] antialiased">
         <AuthProvider>
           <CartProvider>
             <Navbar />

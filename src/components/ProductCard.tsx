@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCart } from "@/lib/cart-context";
 import { useAuth } from "@/lib/auth-context";
@@ -54,7 +55,7 @@ export default function ProductCard({ product, index = 0, compact = false }: { p
 
   return (
     <article className={`group dk-card ${compact ? "dk-card-compact" : ""}`}>
-      <div className="dk-card-img">
+      <Link href={`/products/${product.code}`} className="dk-card-img" aria-label={`مشاهده ${product.name}`}>
         {hasDiscount && <span className="dk-badge">{faNum(product.discountPercent!)}٪</span>}
         {outOfStock && <span className="dk-soldout">ناموجود</span>}
         <ProductImage
@@ -64,18 +65,19 @@ export default function ProductCard({ product, index = 0, compact = false }: { p
           loading={index < 8 ? "eager" : "lazy"}
           className="h-full w-full object-contain p-3 transition-transform duration-300 group-hover:scale-105"
         />
-      </div>
+      </Link>
       <div className="flex flex-1 flex-col gap-1.5 px-3 pb-3 pt-1">
-        {product.category && <span className="text-[10px] font-bold text-slate-400">{product.category}</span>}
-        <h3 className="line-clamp-2 min-h-[2.6rem] text-[13px] font-extrabold leading-[1.3rem] text-slate-800">{product.name}</h3>
+        {product.category && <span className="text-[10px] font-bold text-[var(--muted)]">{product.category}</span>}
+        <h3 className="line-clamp-2 min-h-[2.6rem] text-[13px] font-extrabold leading-[1.3rem] text-[var(--ink)]"><Link href={`/products/${product.code}`} className="hover:text-[#ef394e]">{product.name}</Link></h3>
         {!outOfStock && product.stock <= 3 && <span className="text-[11px] font-bold text-rose-600">تنها {faNum(product.stock)} عدد در انبار</span>}
         <div className="mt-auto min-h-[3.2rem] pt-1 text-left" dir="ltr">
           {priceOnRequest ? (
-            <span className="block text-right text-sm font-black text-slate-700" dir="rtl">استعلام قیمت</span>
+            <span className="block text-right text-sm font-black text-[var(--ink)]" dir="rtl">استعلام قیمت</span>
           ) : (
             <>
-              {hasDiscount && <del className="block text-xs text-slate-400" dir="rtl" aria-label="قیمت قبل از تخفیف">{faNum(product.originalPrice!)}</del>}
-              <span className="text-[17px] font-black text-slate-900">{faNum(product.price)} <small className="text-[11px] font-bold text-slate-500">تومان</small></span>
+              {hasDiscount && <del className="block text-xs text-[var(--muted)]" dir="rtl" aria-label="قیمت قبل از تخفیف">{faNum(product.originalPrice!)}</del>}
+              <span className="text-[17px] font-black text-[var(--ink)]">{faNum(product.price)} <small className="text-[11px] font-bold text-[var(--muted)]">تومان</small></span>
+              {hasDiscount && <span className="block text-right text-[11px] font-bold text-emerald-600" dir="rtl">{faNum(product.originalPrice! - product.price)} تومان سود شما</span>}
             </>
           )}
         </div>
@@ -87,12 +89,12 @@ export default function ProductCard({ product, index = 0, compact = false }: { p
             {outOfStock ? "ناموجود" : "افزودن به سبد خرید"}
           </button>
         ) : (
-          <div className="flex items-center justify-between rounded-xl border border-emerald-500/40 bg-emerald-50 p-1" role="group" aria-label={`تعداد ${product.name}`}>
-            <button onClick={addOne} disabled={!canPurchase || authLoading || !cartReady || atStockLimit || outOfStock} aria-label={`افزودن یک عدد ${product.name}`} className="grid h-9 w-9 place-items-center rounded-lg bg-[#fff] text-emerald-700 shadow-sm disabled:opacity-30">
+          <div className="flex items-center justify-between rounded-xl border border-emerald-500/40 bg-emerald-500/10 p-1" role="group" aria-label={`تعداد ${product.name}`}>
+            <button onClick={addOne} disabled={!canPurchase || authLoading || !cartReady || atStockLimit || outOfStock} aria-label={`افزودن یک عدد ${product.name}`} className="grid h-9 w-9 place-items-center rounded-lg bg-[var(--surface)] text-emerald-700 shadow-sm disabled:opacity-30">
               <PlusIcon className="h-5 w-5" />
             </button>
             <span aria-live="polite" className="text-base font-black text-emerald-800">{faNum(qty)}</span>
-            <button onClick={() => updateQuantity(product.id, qty - 1)} aria-label={`کم کردن یک عدد ${product.name}`} className="grid h-9 w-9 place-items-center rounded-lg bg-[#fff] text-rose-600 shadow-sm">
+            <button onClick={() => updateQuantity(product.id, qty - 1)} aria-label={`کم کردن یک عدد ${product.name}`} className="grid h-9 w-9 place-items-center rounded-lg bg-[var(--surface)] text-rose-600 shadow-sm">
               <MinusIcon className="h-5 w-5" />
             </button>
           </div>
