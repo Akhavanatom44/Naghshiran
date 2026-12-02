@@ -12,10 +12,17 @@ import { CartIcon, PhoneIcon, UserIcon } from "@/components/icons";
 import { STORE_PHONE_DISPLAY, STORE_PHONE_TEL } from "@/lib/format";
 
 const links = [
-  { href: "/", label: "فروشگاه" },
+  { href: "/", label: "خانه" },
+  { href: "/#shop", label: "فروشگاه" },
+  { href: "/#categories", label: "دسته‌بندی‌ها" },
   { href: "/#special-offers", label: "تخفیف‌های ویژه" },
   { href: "/orders", label: "سفارش‌های من" },
+  { href: "/#contact", label: "تماس با ما" },
 ];
+
+const SearchIcon = ({ className = "h-5 w-5" }: { className?: string }) => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" className={className} aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+);
 
 export default function Navbar() {
   const { totalCount, clearCart, showToast } = useCart();
@@ -31,69 +38,78 @@ export default function Navbar() {
   };
 
   return (
-    <header className="sticky top-0 z-50 bg-[var(--surface)] shadow-[0_1px_0_var(--border),0_6px_18px_-12px_rgba(0,0,0,.3)]">
-      <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-3 gap-y-2 px-3 py-2.5 sm:px-6">
-        <Link href="/" className="flex shrink-0 items-center gap-2">
-          <Logo size={40} />
-          <span className="text-xl font-black text-[#ef394e]">نقشیران</span>
-        </Link>
-
-        <form onSubmit={search} role="search" className="order-last w-full sm:order-none sm:w-auto sm:flex-1">
-          <input value={q} onChange={(e) => setQ(e.target.value)} type="search" aria-label="جست‌وجو در فروشگاه" placeholder="جست‌وجوی نام، مدل یا کد محصول..." className="dk-input !rounded-xl" />
-        </form>
-
-        <div className="mr-auto flex items-center gap-1.5 sm:mr-0">
-          {user?.isAdmin && (
-            <Link href="/admin" className="rounded-xl bg-rose-500/10 px-3 py-2 text-xs font-black text-[#ef394e]">پنل فروشگاه</Link>
-          )}
-          {user && <MessageLink />}
-          <ThemeToggle />
-          <Link href="/cart" aria-label="سبد خرید" className="relative grid h-11 w-11 place-items-center rounded-xl text-[var(--ink)] transition hover:bg-[var(--surface-2)]">
-            <CartIcon className="h-6 w-6" />
-            {totalCount > 0 && (
-              <span key={totalCount} className="badge-bump absolute -left-0.5 top-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-[#ef394e] px-1 text-[11px] font-black text-[#fff]">
-                {totalCount.toLocaleString("fa-IR")}
-              </span>
-            )}
-          </Link>
-          <div className="hidden items-center gap-1.5 md:flex">
-            {!loading && !user && (
-              <>
-                <Link href="/login" className="btn-outline rounded-xl px-4 py-2.5 text-sm">ورود</Link>
-                <Link href="/register" className="btn-primary rounded-xl px-4 py-2.5 text-sm">ثبت‌نام</Link>
-              </>
-            )}
-            {!loading && user && (
-              <>
-                <Link href="/account" className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-bold text-[var(--ink)] transition hover:bg-[var(--surface-2)]">
-                  <span className="grid h-7 w-7 place-items-center rounded-full bg-[#ef394e] text-xs font-black text-[#fff]">{(user.fullName || user.username).slice(0, 1)}</span>
-                  {user.fullName || user.username}
-                </Link>
-                <button
-                  onClick={async () => {
-                    try { await logout(); clearCart(); router.push("/"); router.refresh(); } catch { showToast("خروج انجام نشد؛ دوباره تلاش کنید"); }
-                  }}
-                  className="rounded-xl px-3 py-2.5 text-sm font-bold text-rose-600 transition hover:bg-rose-500/10"
-                >خروج</button>
-              </>
-            )}
-          </div>
-          <Link href={user ? "/account" : "/login"} aria-label="حساب کاربری" className="grid h-11 w-11 place-items-center rounded-xl text-[var(--ink)] hover:bg-[var(--surface-2)] md:hidden">
-            <UserIcon className="h-6 w-6" />
-          </Link>
+    <>
+      <div className="nq-top hidden sm:block">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-6 py-1.5">
+          <span className="flex items-center gap-2"><span className="dk-pulse" />ارسال به سراسر کشور · تحویل حضوری در اصفهان · ضمانت اصالت کالا</span>
+          <a href={STORE_PHONE_TEL} dir="ltr" className="flex items-center gap-2"><PhoneIcon className="h-3.5 w-3.5 text-[var(--brand)]" />{STORE_PHONE_DISPLAY}</a>
         </div>
       </div>
 
-      <nav className="hidden border-t border-[var(--surface-2)] md:block" aria-label="پیمایش اصلی">
-        <div className="mx-auto flex max-w-7xl items-center gap-1 px-6 py-1">
-          {links.map((l) => (
-            <Link key={l.href} href={l.href} className={`rounded-lg px-3.5 py-2 text-[13px] font-bold transition ${pathname === l.href ? "text-[#ef394e]" : "text-[var(--muted)] hover:text-[#ef394e]"}`}>{l.label}</Link>
-          ))}
-          <a href={STORE_PHONE_TEL} dir="ltr" className="mr-auto flex items-center gap-2 rounded-lg px-3 py-2 text-[13px] font-bold text-[var(--muted)] hover:text-[#ef394e]">
-            <PhoneIcon className="h-4 w-4" />{STORE_PHONE_DISPLAY}
-          </a>
+      <header className="nq-header">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-4 gap-y-2 px-3 py-2.5 sm:px-6">
+          <Link href="/" className="group flex shrink-0 items-center gap-2.5" aria-label="نقشیران؛ صفحه اصلی">
+            <Logo size={46} />
+            <span className="leading-tight">
+              <span className="block text-xl font-black text-[var(--ink)]">نقشیران</span>
+              <span className="hidden text-[10px] font-bold tracking-wide text-[var(--brand-ink)] sm:block">تجهیزات مهندسی نقشه‌برداری</span>
+            </span>
+          </Link>
+
+          <form onSubmit={search} role="search" className="nq-search order-last w-full lg:order-none lg:w-auto lg:flex-1">
+            <input value={q} onChange={(e) => setQ(e.target.value)} type="search" aria-label="جست‌وجو در فروشگاه" placeholder="توتال استیشن، GNSS، تراز، سه‌پایه ..." />
+            <button type="submit" aria-label="جست‌وجو"><SearchIcon /></button>
+          </form>
+
+          <div className="mr-auto flex items-center gap-1 sm:gap-1.5 lg:mr-0">
+            {user?.isAdmin && <Link href="/admin" className="rounded-xl bg-[var(--brand-soft)] px-3 py-2 text-xs font-black text-[var(--brand-ink)]">پنل مدیریت</Link>}
+            {user && <MessageLink />}
+            <ThemeToggle />
+            <Link href="/cart" aria-label="سبد خرید" className="nq-icon-btn">
+              <CartIcon className="h-6 w-6" />
+              {totalCount > 0 && (
+                <span key={totalCount} className="badge-bump absolute -left-0.5 top-0 grid h-5 min-w-5 place-items-center rounded-full bg-[var(--brand)] px-1 text-[11px] font-black text-[#0b1730]">{totalCount.toLocaleString("fa-IR")}</span>
+              )}
+            </Link>
+
+            <div className="mr-1 hidden items-center md:flex">
+              {!loading && !user && (
+                <div className="nq-auth">
+                  <Link href="/login"><UserIcon className="h-4 w-4" />ورود</Link>
+                  <Link href="/register" className="nq-auth-go">
+                    ثبت‌نام رایگان
+                    <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6" /></svg>
+                  </Link>
+                </div>
+              )}
+              {!loading && user && (
+                <div className="nq-auth">
+                  <Link href="/account">
+                    <span className="grid h-6 w-6 place-items-center rounded-full bg-[var(--brand)] text-xs font-black text-[#0b1730]">{(user.fullName || user.username).slice(0, 1)}</span>
+                    {user.fullName || user.username}
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      try { await logout(); clearCart(); router.push("/"); router.refresh(); } catch { showToast("خروج انجام نشد؛ دوباره تلاش کنید"); }
+                    }}
+                    className="!text-rose-300"
+                  >خروج</button>
+                </div>
+              )}
+            </div>
+            <Link href={user ? "/account" : "/login"} aria-label="حساب کاربری" className="nq-icon-btn md:hidden"><UserIcon className="h-6 w-6" /></Link>
+          </div>
         </div>
-      </nav>
-    </header>
+
+        <nav className="hidden border-t border-[var(--border)] lg:block" aria-label="پیمایش اصلی">
+          <div className="mx-auto flex max-w-7xl items-center gap-1 px-6">
+            {links.map((l) => (
+              <Link key={l.href} href={l.href} className={`nq-link ${pathname === l.href ? "is-on" : ""}`}>{l.label}</Link>
+            ))}
+          </div>
+        </nav>
+      </header>
+    </>
   );
 }

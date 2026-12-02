@@ -67,8 +67,8 @@ export default function ProductCard({ product, index = 0, compact = false }: { p
         />
       </Link>
       <div className="flex flex-1 flex-col gap-1.5 px-3 pb-3 pt-1">
-        {product.category && <span className="text-[10px] font-bold text-[var(--muted)]">{product.category}</span>}
-        <h3 className="line-clamp-2 min-h-[2.6rem] text-[13px] font-extrabold leading-[1.3rem] text-[var(--ink)]"><Link href={`/products/${product.code}`} className="hover:text-[#ef394e]">{product.name}</Link></h3>
+        {product.category && <span className="text-[10px] font-extrabold tracking-wide text-[var(--brand-ink)]">{product.category}</span>}
+        <h3 className="line-clamp-2 min-h-[2.6rem] text-[13px] font-extrabold leading-[1.3rem] text-[var(--ink)]"><Link href={`/products/${product.code}`} className="hover:text-[var(--brand-ink)]">{product.name}</Link></h3>
         {!outOfStock && product.stock <= 3 && <span className="text-[11px] font-bold text-rose-600">تنها {faNum(product.stock)} عدد در انبار</span>}
         <div className="mt-auto min-h-[3.2rem] pt-1 text-left" dir="ltr">
           {priceOnRequest ? (

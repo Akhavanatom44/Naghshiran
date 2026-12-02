@@ -1,0 +1,24 @@
+بازسازی ظاهر سایت نقشیران — فقط فایل‌های تغییرکرده/جدید
+
+روش آپلود: محتوای این پوشه را در ریپوی Naghshiran آپلود کنید (Add file ← Upload files).
+فایل‌های هم‌نام جایگزین می‌شوند و فایل‌های جدید اضافه می‌شوند.
+
+فایل‌های جایگزین‌شونده:
+  src/app/globals.css
+  src/app/layout.tsx
+  src/app/icon.svg
+  src/app/products/[code]/page.tsx
+  src/components/Logo.tsx
+  src/components/Navbar.tsx
+  src/components/HeroSlider.tsx
+  src/components/ProductCatalog.tsx
+  src/components/ProductCard.tsx
+  src/components/Footer.tsx
+  src/components/AuthShell.tsx
+  src/components/MobileNav.tsx
+
+فایل‌های جدید:
+  src/components/OffersRail.tsx        (ریل آرام کالاهای تخفیف‌دار)
+  public/images/nq/*                   (لوگو، بنرها و تصاویر تجهیزات برش‌خورده از عکس‌های شما)
+
+دیتابیس و API تغییری نکرده است؛ نیازی به migration نیست.

@@ -22,7 +22,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover", // needed so env(safe-area-inset-*) works on notched phones
-  themeColor: "#ffffff",
+  themeColor: "#0b1730",
 };
 
 const publicSiteUrl = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "");
@@ -37,7 +37,7 @@ export const metadata: Metadata = {
     title: "نقشیران | فروشگاه تخصصی تجهیزات نقشه‌برداری",
     description:
       "تجهیزات حرفه‌ای نقشه‌برداری؛ خرید امن با فیش واریزی و پشتیبانی سریع. اصفهان، خیابان استانداری، نبش خیابان فرشادی.",
-    ...(publicSiteUrl ? { images: [`${publicSiteUrl}/images/profile.png`] } : {}),
+    ...(publicSiteUrl ? { images: [`${publicSiteUrl}/images/nq/og.jpg`] } : {}),
   },
 };
 

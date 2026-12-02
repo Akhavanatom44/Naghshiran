@@ -55,8 +55,8 @@ export default async function ProductPage({ params }: Props) {
       <div className="mx-auto max-w-7xl space-y-5 px-3 pb-24 pt-4 sm:px-6 sm:pt-6">
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
         <nav aria-label="مسیر" className="flex flex-wrap items-center gap-1.5 text-xs font-bold text-[var(--muted)]">
-          <Link href="/" className="hover:text-[#ef394e]">فروشگاه</Link><span>›</span>
-          <Link href={`/?q=${encodeURIComponent(product.category ?? "")}#shop`} className="hover:text-[#ef394e]">{product.category}</Link><span>›</span>
+          <Link href="/" className="hover:text-[var(--brand-ink)]">فروشگاه</Link><span>›</span>
+          <Link href={`/?q=${encodeURIComponent(product.category ?? "")}#shop`} className="hover:text-[var(--brand-ink)]">{product.category}</Link><span>›</span>
           <span className="truncate text-[var(--ink)]">{product.name}</span>
         </nav>
 
