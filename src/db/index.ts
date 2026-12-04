@@ -1,4 +1,5 @@
 import { SELLER_SCHEMA } from "./seller-schema";
+import { EXTRA_SCHEMA } from "./extra-schema";
 import { CHECKOUT_SCHEMA } from "./checkout-schema";
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { drizzle } from "drizzle-orm/d1";
@@ -31,7 +32,7 @@ export type Database = ReturnType<typeof createDatabase>;
 const NOW_MS = "(CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER))";
 
 /** Bump when built-in catalog metadata needs a one-time D1 refresh. */
-const CATALOG_DATA_VERSION = "codes-200-257-v3";
+const CATALOG_DATA_VERSION = "nq-inventory-v1";
 const CATALOG_VERSION_KEY = "catalog_data_version";
 
 const SCHEMA_STATEMENTS: string[] = [
@@ -101,13 +102,15 @@ async function runInBatches(
 }
 
 /**
- * Keep an already-populated D1 database aligned with the bundled catalog.
+ * Load the store inventory (src/data/catalog.json, exported from the shop's
+ * accounting database) into D1 exactly once per catalog version.
  *
- * Older deployments used codes 96001..96050. Renumbering the existing rows
- * rather than deleting/reseeding them preserves product IDs, stock levels,
- * prices and order-item references. Built-in image URLs are refreshed while a
- * custom merchant image is deliberately kept. The version marker means these
- * writes happen once per database, not once per Worker isolate.
+ * - First run: every product is inserted with its price and stock.
+ * - Later runs of a newer catalog version only refresh name, description,
+ *   category and built-in photo URLs; prices, stock and discounts that were
+ *   edited in the admin panel are never overwritten.
+ * - The old placeholder listings (codes 200-257) are archived (hidden), not
+ *   deleted, so historical orders keep pointing at them.
  */
 async function ensureCatalog(database: D1Database) {
   const version = await database
@@ -116,33 +119,8 @@ async function ensureCatalog(database: D1Database) {
     .first<{ value: string }>();
   if (version?.value === CATALOG_DATA_VERSION) return;
 
-  const renumberStatements: D1PreparedStatement[] = [];
-  for (let index = 0; index < CATALOG_PRODUCTS.length; index++) {
-    const oldCode = 96001 + index;
-    const newCode = CATALOG_PRODUCTS[index].code;
-
-    // A partially-upgraded database can contain both rows. Keep the new one
-    // sellable and retain the old row only as an inactive historical target.
-    renumberStatements.push(
-      database
-        .prepare(
-          "UPDATE products SET is_active = 0 WHERE code = ? AND EXISTS (SELECT 1 FROM products AS current WHERE current.code = ?)",
-        )
-        .bind(oldCode, newCode),
-      database
-        .prepare(
-          "UPDATE products SET code = ? WHERE code = ? AND NOT EXISTS (SELECT 1 FROM products AS current WHERE current.code = ?)",
-        )
-        .bind(newCode, oldCode, newCode),
-    );
-  }
-  await runInBatches(database, renumberStatements);
-
-  // Historical orders display a snapshot code, so update that snapshot too.
   await database
-    .prepare(
-      "UPDATE order_items SET product_code = product_code - 95801 WHERE product_code BETWEEN 96001 AND 96050",
-    )
+    .prepare("UPDATE products SET is_active = 0 WHERE code BETWEEN 200 AND 257")
     .run();
 
   const upsert = `INSERT INTO products (code, name, description, category, price, image_url, is_active, stock)
@@ -152,7 +130,7 @@ async function ensureCatalog(database: D1Database) {
       description = excluded.description,
       category = excluded.category,
       image_url = CASE
-        WHEN products.image_url = '' OR products.image_url GLOB '/images/catalog/*'
+        WHEN products.image_url = '' OR products.image_url GLOB '/images/catalog/*' OR products.image_url GLOB '/images/products/*'
           THEN excluded.image_url
         ELSE products.image_url
       END,
@@ -186,7 +164,7 @@ async function ensureSchema(database: D1Database) {
   // CREATE ... IF NOT EXISTS is safe to run repeatedly and also works on a
   // database that was created by `npm run db:push`.
   await database.batch(
-    [...SCHEMA_STATEMENTS, ...CHECKOUT_SCHEMA, ...SELLER_SCHEMA].map(
+    [...SCHEMA_STATEMENTS, ...CHECKOUT_SCHEMA, ...SELLER_SCHEMA, ...EXTRA_SCHEMA].map(
       (statement) => database.prepare(statement),
     ),
   );

@@ -1,55 +1,82 @@
 "use client";
+
 import { useState } from "react";
+import Link from "next/link";
 import AdminDashboard from "./AdminDashboard";
 import SellerProducts from "./SellerProducts";
 import SellerMessages from "./SellerMessages";
 import AdminPricing from "./AdminPricing";
+import AdminBackup from "./AdminBackup";
+import AdminAudit from "./AdminAudit";
+import AdminAnalytics from "./AdminAnalytics";
+import AdminUsers from "./AdminUsers";
+import Logo from "./Logo";
 
-export default function SellerPanel() {
-  const [tab, setTab] = useState("orders");
+type Tab = "orders" | "stats" | "products" | "pricing" | "messages" | "users" | "backup" | "audit" | "security";
+
+const TABS: { key: Tab; label: string }[] = [
+  { key: "orders", label: "سفارش‌ها و فیش‌ها" },
+  { key: "stats", label: "آمار بازدید" },
+  { key: "products", label: "مدیریت محصولات" },
+  { key: "pricing", label: "قیمت‌گذاری و تخفیف" },
+  { key: "messages", label: "پیام به مشتری" },
+  { key: "users", label: "کاربران و ادمین‌ها" },
+  { key: "backup", label: "پشتیبان‌گیری و بازگردانی" },
+  { key: "audit", label: "گزارش امنیتی" },
+  { key: "security", label: "امنیت حساب" },
+];
+
+export default function SellerPanel({ name = "" }: { name?: string }) {
+  const [tab, setTab] = useState<Tab>("orders");
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
   return (
     <>
-      <div className="mx-auto max-w-7xl px-4 pt-8 sm:px-6">
-        <p className="text-xs font-bold text-emerald-300">
-          فضای اختصاصی فروشنده
-        </p>
-        <h1 className="mt-2 text-2xl font-black">پنل فروشگاه نقشیران</h1>
-        <nav
-          aria-label="بخش‌های پنل فروشگاه"
-          className="mt-5 flex flex-wrap gap-2 border-b border-white/10 pb-4"
-        >
-          {[
-            ["orders", "سفارش‌ها و فیش‌ها"],
-            ["products", "مدیریت محصولات"],
-            ["pricing", "قیمت‌گذاری و تخفیفات"],
-            ["messages", "پیام به مشتری"],
-            ["security", "امنیت حساب"],
-          ].map(([key, label]) => (
-            <button
-              key={key}
-              onClick={() => setTab(key)}
-              aria-pressed={tab === key}
-              className={`rounded-xl px-4 py-3 text-sm font-bold ${tab === key ? "bg-emerald-400/15 text-emerald-200 ring-1 ring-emerald-400/40" : "bg-white/5 text-slate-600"}`}
-            >
-              {label}
-            </button>
-          ))}
-        </nav>
+      <div className="border-b border-[var(--border)] bg-[var(--surface)]">
+        <div className="mx-auto max-w-7xl px-4 pt-6 sm:px-6">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div className="flex items-center gap-3">
+              <Logo size={48} />
+              <div>
+                <p className="text-[11px] font-bold text-[var(--muted)]">فضای مدیریت نقشیران</p>
+                <h1 className="text-xl font-black text-[var(--ink)] sm:text-2xl">پنل مدیریت فروشگاه</h1>
+                {name && <p className="mt-0.5 text-[11px] text-[var(--muted)]">خوش آمدید، {name}</p>}
+              </div>
+            </div>
+            <Link href="/" className="btn-outline rounded-xl px-3.5 py-2.5 text-xs font-bold">مشاهده فروشگاه</Link>
+          </div>
+          <nav aria-label="بخش‌های پنل مدیریت" className="mt-5 flex gap-1 overflow-x-auto pb-2">
+            {TABS.map(({ key, label }) => (
+              <button
+                key={key}
+                type="button"
+                onClick={() => setTab(key)}
+                aria-pressed={tab === key}
+                className={`shrink-0 rounded-xl px-4 py-2.5 text-sm font-bold transition ${tab === key ? "bg-[var(--brand)] text-[#0b1730]" : "text-[var(--muted)] hover:bg-[var(--brand-soft)] hover:text-[var(--ink)]"}`}
+              >
+                {label}
+              </button>
+            ))}
+          </nav>
+        </div>
       </div>
+
       {tab === "orders" && <AdminDashboard />}
+      {tab === "stats" && <AdminAnalytics />}
       {tab === "products" && <SellerProducts />}
       {tab === "pricing" && <AdminPricing />}
       {tab === "messages" && <SellerMessages />}
+      {tab === "users" && <AdminUsers />}
+      {tab === "backup" && <AdminBackup canRestore />}
+      {tab === "audit" && <AdminAudit />}
       {tab === "security" && (
         <main className="mx-auto max-w-xl px-4 py-8">
           <form
             className="glass-card space-y-4 rounded-2xl p-6"
-            onSubmit={async (e) => {
-              e.preventDefault();
+            onSubmit={async (event) => {
+              event.preventDefault();
               if (busy) return;
-              const form = e.currentTarget;
+              const form = event.currentTarget;
               const values = new FormData(form);
               if (values.get("password") !== values.get("confirm")) {
                 setNotice("تکرار رمز با رمز جدید یکسان نیست");
@@ -58,7 +85,7 @@ export default function SellerPanel() {
               setBusy(true);
               setNotice("");
               try {
-                const res = await fetch("/api/admin/password", {
+                const response = await fetch("/api/admin/password", {
                   method: "POST",
                   headers: { "Content-Type": "application/json" },
                   body: JSON.stringify({
@@ -66,64 +93,35 @@ export default function SellerPanel() {
                     password: values.get("password"),
                   }),
                 });
-                const data = await res.json();
-                if (!res.ok) throw new Error(data.error);
+                const data = await response.json();
+                if (!response.ok) throw new Error(data.error);
                 form.reset();
-                setNotice("رمز تغییر کرد. نشست‌های قبلی فروشنده باطل شدند.");
-              } catch (err) {
-                setNotice(
-                  err instanceof Error ? err.message : "ارتباط برقرار نشد",
-                );
+                setNotice("رمز تغییر کرد. نشست‌های قبلی مدیر باطل شدند.");
+              } catch (error) {
+                setNotice(error instanceof Error ? error.message : "ارتباط برقرار نشد");
               } finally {
                 setBusy(false);
               }
             }}
           >
-            <h2 className="font-black text-lg">تغییر رمز فروشنده</h2>
-            <p className="text-sm leading-7 text-amber-200">
-              رمز اولیه ساده است. برای جلوگیری از دسترسی دیگران، همین حالا یک
-              رمز طولانی و منحصربه‌فرد انتخاب کنید. تغییر رمز، ورودهای قبلی را
-              باطل می‌کند.
+            <h2 className="text-lg font-black">تغییر رمز حساب مدیریت</h2>
+            <p className="text-sm leading-7 text-[var(--brand-ink)]">
+              رمز اولیه ساده است. برای جلوگیری از دسترسی دیگران، همین حالا یک رمز طولانی و منحصربه‌فرد انتخاب کنید. تغییر رمز، ورودهای قبلی را باطل می‌کند.
             </p>
             <label className="block text-sm">
               رمز فعلی
-              <input
-                name="current"
-                type="password"
-                autoComplete="current-password"
-                required
-                className="input-field mt-2"
-              />
+              <input name="current" type="password" autoComplete="current-password" required className="input-field mt-2" />
             </label>
             <label className="block text-sm">
               رمز جدید (حداقل ۱۲ نویسه)
-              <input
-                name="password"
-                type="password"
-                autoComplete="new-password"
-                minLength={12}
-                maxLength={72}
-                required
-                className="input-field mt-2"
-              />
+              <input name="password" type="password" autoComplete="new-password" minLength={12} maxLength={72} required className="input-field mt-2" />
             </label>
             <label className="block text-sm">
               تکرار رمز جدید
-              <input
-                name="confirm"
-                type="password"
-                autoComplete="new-password"
-                required
-                className="input-field mt-2"
-              />
+              <input name="confirm" type="password" autoComplete="new-password" required className="input-field mt-2" />
             </label>
-            <p role="status" className="text-sm text-amber-200">
-              {notice}
-            </p>
-            <button
-              disabled={busy}
-              className="btn-primary w-full rounded-xl py-3"
-            >
+            <p role="status" className="text-sm text-[var(--brand-ink)]">{notice}</p>
+            <button disabled={busy} className="btn-primary w-full rounded-xl py-3">
               {busy ? "در حال ذخیره..." : "تغییر رمز"}
             </button>
           </form>

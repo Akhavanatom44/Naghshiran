@@ -9,6 +9,8 @@ import MobileNav from "@/components/MobileNav";
 import CartToast from "@/components/CartToast";
 import CartSummaryBar from "@/components/CartSummaryBar";
 import Footer from "@/components/Footer";
+import BackToTop from "@/components/BackToTop";
+import Analytics from "@/components/Analytics";
 
 /* Self-hosted Vazirmatn (variable weight 100–900) — served from our own
    origin so mobile visitors never wait on a third-party font CDN. */
@@ -32,7 +34,7 @@ export const metadata: Metadata = {
   title: "نقشیران | فروشگاه تخصصی تجهیزات نقشه‌برداری",
   description:
     "خرید آنلاین تجهیزات نقشه‌برداری در اصفهان؛ پرداخت با فیش واریزی، تأیید سریع ادمین، ارسال با پیک یا تحویل حضوری. اصفهان، خیابان استانداری، نبش خیابان فرشادی — ۰۹۱۳۱۱۴۷۸۹۷",
-  icons: { icon: "/icon.svg", apple: "/images/profile.png" },
+  icons: { icon: [{ url: "/favicon.ico", sizes: "any" }, { url: "/icon.svg", type: "image/svg+xml" }], shortcut: "/favicon.ico", apple: "/images/profile.png" },
   openGraph: {
     title: "نقشیران | فروشگاه تخصصی تجهیزات نقشه‌برداری",
     description:
@@ -61,6 +63,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             <Footer />
             <MobileNav />
             <CartSummaryBar />
+            <BackToTop />
+            <Analytics />
             <CartToast />
           </CartProvider>
         </AuthProvider>

@@ -6,5 +6,5 @@ export default async function AdminPage() {
   const user = await getCurrentUser(true);
   if (!user) redirect("/login");
   if (!user.isAdmin) redirect("/");
-  return <SellerPanel />;
+  return <SellerPanel name={user.fullName || user.username} />;
 }
