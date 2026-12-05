@@ -8,6 +8,7 @@ import MessageLink from "@/components/MessageLink";
 import Logo from "@/components/Logo";
 import ThemeToggle from "@/components/ThemeToggle";
 import SearchBox from "@/components/SearchBox";
+import MegaMenu, { type MegaCategory } from "@/components/MegaMenu";
 import { useFavorites } from "@/lib/shop-store";
 import { CartIcon, PhoneIcon, UserIcon } from "@/components/icons";
 import { STORE_PHONE_DISPLAY, STORE_PHONE_TEL } from "@/lib/format";
@@ -15,13 +16,12 @@ import { STORE_PHONE_DISPLAY, STORE_PHONE_TEL } from "@/lib/format";
 const links = [
   { href: "/", label: "خانه" },
   { href: "/#shop", label: "فروشگاه" },
-  { href: "/#categories", label: "دسته‌بندی‌ها" },
   { href: "/#special-offers", label: "تخفیف‌های ویژه" },
   { href: "/orders", label: "سفارش‌های من" },
   { href: "/#contact", label: "تماس با ما" },
 ];
 
-export default function Navbar() {
+export default function Navbar({ categories = [] }: { categories?: MegaCategory[] }) {
   const { totalCount, clearCart, showToast } = useCart();
   const { user, loading, logout } = useAuth();
   const pathname = usePathname();
@@ -30,15 +30,15 @@ export default function Navbar() {
 
   return (
     <>
-      <div className="nq-top hidden md:block">
-        <div className="nq-wrap">
-          <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}><span className="dk-pulse" />ارسال به سراسر کشور · تحویل حضوری در اصفهان · ضمانت اصالت کالا</span>
+      <div className="tb hidden md:block">
+        <div className="wrap">
+          <span className="tb-live"><span className="dk-pulse" />ارسال به سراسر کشور · تحویل حضوری در اصفهان · ضمانت اصالت کالا</span>
           <a href={STORE_PHONE_TEL} dir="ltr"><PhoneIcon className="h-3.5 w-3.5 text-[var(--brand)]" />{STORE_PHONE_DISPLAY}</a>
         </div>
       </div>
 
       <header className="hd">
-        <div className="nq-wrap hd-row">
+        <div className="wrap hd-main">
           <Link href="/" className="hd-brand" aria-label="نقشیران؛ صفحه اصلی">
             <Logo size={44} />
             <span><b>نقشیران</b><small>تجهیزات مهندسی نقشه‌برداری</small></span>
@@ -86,7 +86,8 @@ export default function Navbar() {
           </div>
         </div>
         <nav className="hd-nav" aria-label="پیمایش اصلی">
-          <div className="nq-wrap">
+          <div className="wrap">
+            {categories.length > 0 && <MegaMenu categories={categories} />}
             {links.map((l) => <Link key={l.href} href={l.href} className={`nq-link ${pathname === l.href ? "is-on" : ""}`}>{l.label}</Link>)}
           </div>
         </nav>

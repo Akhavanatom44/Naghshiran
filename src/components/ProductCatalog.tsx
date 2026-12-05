@@ -7,48 +7,30 @@ import OffersRail from "@/components/OffersRail";
 import HeroSlider from "@/components/HeroSlider";
 import DealSpotlight from "@/components/DealSpotlight";
 import MyShelves from "@/components/MyShelves";
-import { normalizeSearch } from "@/lib/search";
+import { ALL_CATEGORIES as ALL, categoryArt } from "@/lib/category-art";
 import { faNum, STORE_PHONE_DISPLAY, STORE_PHONE_TEL } from "@/lib/format";
+import { normalizeSearch } from "@/lib/search";
 
-const ALL = "همه محصولات";
 type SortOrder = "featured" | "price-ascending" | "price-descending" | "discount";
 const SORTS: [SortOrder, string][] = [["featured", "پیش‌فرض"], ["discount", "بیشترین تخفیف"], ["price-ascending", "ارزان‌ترین"], ["price-descending", "گران‌ترین"]];
 const IMG = "/images/nq/";
 
-/** Picks equipment art for a category by keyword so every tile has a fitting picture. */
-function categoryArt(name: string) {
-  const n = normalizeSearch(name);
-  const has = (re: RegExp) => re.test(n);
-  if (name === ALL) return "i-globe";
-  if (has(/توتال|تئودولیت|تیودولیت|دوربین/)) return "p-totalstation";
-  if (has(/gnss|gps|جیپیاس|گیرنده|ماهواره|ژئودز/)) return "p-gnss";
-  if (has(/پهپاد|drone/)) return "p-drone";
-  if (has(/ترازیاب|خطتراز|نیوو|rotary/)) return "p-rotary";
-  if (has(/سهپایه|پایه|جالون|شاخص/)) return "p-tripod";
-  if (has(/بیسیم|رادیو|کنترلر|دستی|ابزار/)) return "p-handheld";
-  if (has(/کیف|باتری|شارژ|جعبه/)) return "i-case";
-  if (has(/هدف|تارگت|متر|اندازهگیری|لیزری/)) return "i-target";
-  if (has(/نرمافزار|نقشه/)) return "i-globe";
-  return "i-compass";
-}
-
-const TRUST: [string, string, string][] = [
-  ["M3 7h11v9H3zM14 10h4l3 3v3h-7M7 19a1.7 1.7 0 1 0 0-.01M17 19a1.7 1.7 0 1 0 0-.01", "ارسال به سراسر کشور", "پیک یا تحویل حضوری"],
+const SERVICES: [string, string, string][] = [
+  ["M3 7h11v9H3zM14 10h4l3 3v3h-7M7 19a1.7 1.7 0 1 0 0-.01M17 19a1.7 1.7 0 1 0 0-.01", "ارسال به سراسر کشور", "پیک یا تحویل حضوری در اصفهان"],
   ["M12 3l8 3v6c0 4.5-3.2 7.9-8 9-4.8-1.1-8-4.5-8-9V6zM8.5 12l2.5 2.5 4.5-5", "ضمانت اصالت کالا", "خرید مطمئن و بی‌دغدغه"],
-  ["M3 6h18v12H3zM3 10h18M7 15h3", "پرداخت با فیش واریزی", "تأیید سریع سفارش"],
+  ["M3 6h18v12H3zM3 10h18M7 15h3", "پرداخت با فیش واریزی", "تأیید سریع توسط فروشگاه"],
   ["M4 14v-2a8 8 0 0 1 16 0v2M4 14h3v5H4zM17 14h3v5h-3zM20 19c0 1.5-2 2-5 2", "مشاوره تخصصی", "راهنمای انتخاب مدل مناسب"],
 ];
 
-export default function ProductCatalog({ products, initialQuery = "" }: { products: ProductForCard[]; initialQuery?: string }) {
-  const [query, setQuery] = useState(initialQuery);
-  const [activeCategory, setActiveCategory] = useState(ALL);
-  const [sortOrder, setSortOrder] = useState<SortOrder>("featured");
-  const [inStock, setInStock] = useState(false);
-
+export default function ProductCatalog({ products, initialQuery = "", initialCategory = "" }: { products: ProductForCard[]; initialQuery?: string; initialCategory?: string }) {
   const categories = useMemo(
     () => [...new Set(products.map((p) => p.category).filter((v): v is string => Boolean(v)))],
     [products],
   );
+  const [query, setQuery] = useState(initialQuery);
+  const [activeCategory, setActiveCategory] = useState(initialCategory && categories.includes(initialCategory) ? initialCategory : ALL);
+  const [sortOrder, setSortOrder] = useState<SortOrder>("featured");
+  const [inStock, setInStock] = useState(false);
   const countOf = (c: string) => (c === ALL ? products.length : products.filter((p) => p.category === c).length);
 
   const visibleProducts = useMemo(() => {
@@ -70,9 +52,8 @@ export default function ProductCatalog({ products, initialQuery = "" }: { produc
     [products],
   );
   const spotlight = specialOffers[0];
-  // The three biggest categories get their own swipeable shelf, like Amazon/Digikala.
   const shelves = useMemo(
-    () => categories.map((c) => ({ c, items: products.filter((p) => p.category === c && p.stock > 0 && p.price > 0) })).filter((s) => s.items.length >= 4).sort((a, b) => b.items.length - a.items.length).slice(0, 3),
+    () => categories.map((c) => ({ c, items: products.filter((p) => p.category === c && p.stock > 0 && p.price > 0) })).filter((s) => s.items.length >= 4).sort((a, b) => b.items.length - a.items.length).slice(0, 4),
     [categories, products],
   );
   const pickCategory = (c: string) => {
@@ -83,13 +64,23 @@ export default function ProductCatalog({ products, initialQuery = "" }: { produc
 
   return (
     <main className="dk-page">
-      <div className="nq-wrap nq-main">
+      <div className="wrap stack">
         <div className="top-grid">
           <HeroSlider />
           {spotlight && <DealSpotlight product={spotlight} />}
         </div>
 
-        <section id="categories" aria-label="دسته‌بندی تجهیزات" className="scroll-mt-28">
+        <section className="svc" aria-label="مزایای خرید از نقشیران">
+          {SERVICES.map(([path, title, sub]) => (
+            <div key={title}>
+              <span className="ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={path} /></svg></span>
+              <span><b>{title}</b><small>{sub}</small></span>
+            </div>
+          ))}
+        </section>
+
+        <section id="categories" aria-labelledby="cats-title" className="panel scroll-mt-36">
+          <div className="st"><h2 id="cats-title">دسته‌بندی تجهیزات</h2></div>
           <div className="cc-row">
             {[ALL, ...categories].map((c) => (
               <button key={c} type="button" onClick={() => pickCategory(c)} className={`cc ${activeCategory === c ? "is-active" : ""}`}>
@@ -100,19 +91,13 @@ export default function ProductCatalog({ products, initialQuery = "" }: { produc
           </div>
         </section>
 
-        <section className="tr" aria-label="مزایای خرید از نقشیران">
-          {TRUST.map(([path, title, sub]) => (
-            <div key={title}>
-              <span className="ic"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={path} /></svg></span>
-              <span><b>{title}</b><small>{sub}</small></span>
-            </div>
-          ))}
-        </section>
-
         {specialOffers.length > 0 && (
-          <section id="special-offers" aria-labelledby="offers-title" className="ofr scroll-mt-28">
+          <section id="special-offers" aria-labelledby="offers-title" className="ofr scroll-mt-36">
             <div className="sec-head">
-              <h2 id="offers-title"><span className="dk-pulse" />تخفیف‌های ویژه</h2>
+              <h2 id="offers-title">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 2 4 14h6l-1 8 9-12h-6z" /></svg>
+                تخفیف‌های ویژه
+              </h2>
               <span className="ofr-count">{faNum(specialOffers.length)} کالا</span>
             </div>
             <OffersRail products={specialOffers} />
@@ -128,28 +113,16 @@ export default function ProductCatalog({ products, initialQuery = "" }: { produc
           ))}
         </section>
 
+        <MyShelves products={products} />
+
         {shelves.map(({ c, items }) => (
           <section key={c} className="panel" aria-label={c}>
-            <div className="sec-head">
-              <h2 className="nq-h">{c}</h2>
-              <button type="button" className="nq-more" onClick={() => pickCategory(c)}>مشاهده همه ({faNum(countOf(c))}) ←</button>
-            </div>
+            <div className="st"><h2>{c}</h2><button type="button" className="nq-more" onClick={() => pickCategory(c)}>مشاهده همه ({faNum(countOf(c))}) ←</button></div>
             <OffersCarousel products={items.slice(0, 12)} />
           </section>
         ))}
 
-        <MyShelves products={products} />
-
-        <section className="bn-pair" aria-label="پیشنهاد نقشیران">
-          {([["navy", "تجهیزات مدرن نقشه‌برداری"], ["site", "تجهیزات برای پروژه‌های حرفه‌ای"]] as const).map(([img, alt]) => (
-            <a key={img} href="#shop" className="bn-card" aria-label={alt}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={`${IMG}${img}.webp`} alt={alt} loading="lazy" />
-            </a>
-          ))}
-        </section>
-
-        <section id="shop" aria-labelledby="products-title" className="scroll-mt-28">
+        <section id="shop" aria-labelledby="products-title" className="scroll-mt-36">
           <div className="shop">
             <aside className="side panel" aria-label="فیلترها">
               <h3>دسته‌بندی</h3>
@@ -172,17 +145,14 @@ export default function ProductCatalog({ products, initialQuery = "" }: { produc
             </aside>
 
             <div className="panel">
-              <div className="sec-head">
-                <h2 id="products-title" className="nq-h">{activeCategory}</h2>
-                <span style={{ fontSize: 12, fontWeight: 700, color: "var(--muted)" }}>{faNum(visibleProducts.length)} کالا</span>
-              </div>
+              <div className="st"><h2 id="products-title">{activeCategory === ALL ? "همه محصولات" : activeCategory}</h2><span style={{ fontSize: 12, fontWeight: 700, color: "var(--muted)" }}>{faNum(visibleProducts.length)} کالا</span></div>
               <div className="chips only-m" role="group" aria-label="دسته‌بندی">
                 {[ALL, ...categories].map((c) => (
                   <button key={c} type="button" onClick={() => setActiveCategory(c)} className={`chip ${activeCategory === c ? "is-on" : ""}`}>{c}</button>
                 ))}
               </div>
               <div className="tool">
-                <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="جست‌وجوی نام، مدل یا کد محصول" aria-label="جست‌وجوی محصولات" className="dk-input" style={{ height: 42, borderRadius: 12 }} />
+                <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="جست‌وجوی نام، مدل یا کد محصول" aria-label="جست‌وجوی محصولات" className="dk-input" />
                 <select value={sortOrder} onChange={(e) => setSortOrder(e.target.value as SortOrder)} aria-label="مرتب‌سازی" className="only-m-tool">
                   {SORTS.map(([key, label]) => <option key={key} value={key}>{label}</option>)}
                 </select>
@@ -212,11 +182,11 @@ export default function ProductCatalog({ products, initialQuery = "" }: { produc
         </section>
 
         <section className="band" aria-label="درباره نقشیران">
-          <div style={{ position: "relative" }}>
+          <div style={{ position: "relative", zIndex: 1 }}>
             <h2>نقشیران؛ همراه حرفه‌ای شما در دنیای نقشه‌برداری</h2>
             <p>فروشگاه تخصصی تجهیزات نقشه‌برداری و ژئوماتیک در اصفهان. خرید امن با فیش واریزی، تأیید سریع سفارش و ارسال به سراسر کشور یا تحویل حضوری.</p>
           </div>
-          <div className="st">
+          <div className="st-grid">
             {[[faNum(products.length), "کالا در فروشگاه"], [faNum(categories.length), "دسته‌بندی"], ["اصفهان", "تحویل حضوری"]].map(([n, l]) => (
               <div key={l}><b>{n}</b><small>{l}</small></div>
             ))}

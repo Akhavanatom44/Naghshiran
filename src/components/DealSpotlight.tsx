@@ -16,6 +16,8 @@ export default function DealSpotlight({ product }: { product: ProductForCard }) 
       <div className="deal-body">
         <span className="deal-cat">{product.category}</span>
         <h3 className="deal-name"><Link href={`/products/${product.code}`}>{product.name}</Link></h3>
+      </div>
+      <div className="deal-buy">
         <div className="deal-price">
           {product.originalPrice ? <del>{faNum(product.originalPrice)}</del> : null}
           <b>{faNum(product.price)}<small>تومان</small></b>

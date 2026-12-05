@@ -9,8 +9,8 @@ import { STORE_PHONE_DISPLAY, STORE_PHONE_TEL } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 
-export default async function HomePage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
-  const { q } = await searchParams;
+export default async function HomePage({ searchParams }: { searchParams: Promise<{ q?: string; cat?: string }> }) {
+  const { q, cat } = await searchParams;
   let items: ProductForCard[] = [];
   let databaseAvailable = true;
   let databaseIsEmpty = false;
@@ -59,7 +59,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
           </div>
         </div>
       )}
-      <ProductCatalog key={q ?? ""} products={items} initialQuery={(q ?? "").slice(0, 100)} />
+      <ProductCatalog key={`${q ?? ""}|${cat ?? ""}`} products={items} initialQuery={(q ?? "").slice(0, 100)} initialCategory={(cat ?? "").slice(0, 60)} />
     </>
   );
 }

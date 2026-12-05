@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import localFont from "next/font/local";
 import "./globals.css";
+import "../styles/naghshiran.css";
 import { CartProvider } from "@/lib/cart-context";
 import { AuthProvider } from "@/lib/auth-context";
 import Navbar from "@/components/Navbar";
@@ -11,6 +12,11 @@ import CartSummaryBar from "@/components/CartSummaryBar";
 import Footer from "@/components/Footer";
 import BackToTop from "@/components/BackToTop";
 import Analytics from "@/components/Analytics";
+import { CATALOG_PRODUCTS } from "@/data/catalog";
+
+const NAV_CATEGORIES = Object.entries(
+  CATALOG_PRODUCTS.reduce<Record<string, number>>((acc, p) => ({ ...acc, [p.category]: (acc[p.category] ?? 0) + 1 }), {}),
+).map(([name, count]) => ({ name, count }));
 
 /* Self-hosted Vazirmatn (variable weight 100–900) — served from our own
    origin so mobile visitors never wait on a third-party font CDN. */
@@ -58,7 +64,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body className="relative min-h-dvh bg-[var(--bg)] font-[family-name:var(--font-vazirmatn)] text-[var(--ink)] antialiased">
         <AuthProvider>
           <CartProvider>
-            <Navbar />
+            <Navbar categories={NAV_CATEGORIES} />
             <div className="min-h-[70vh]">{children}</div>
             <Footer />
             <MobileNav />
