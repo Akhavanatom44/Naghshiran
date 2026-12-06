@@ -5,7 +5,7 @@ import Link from "next/link";
 import AdminDashboard from "./AdminDashboard";
 import SellerProducts from "./SellerProducts";
 import SellerMessages from "./SellerMessages";
-import AdminPricing from "./AdminPricing";
+import AdminBulk from "./AdminBulk";
 import AdminBackup from "./AdminBackup";
 import AdminAudit from "./AdminAudit";
 import AdminAnalytics from "./AdminAnalytics";
@@ -18,7 +18,7 @@ const TABS: { key: Tab; label: string }[] = [
   { key: "orders", label: "سفارش‌ها و فیش‌ها" },
   { key: "stats", label: "آمار بازدید" },
   { key: "products", label: "مدیریت محصولات" },
-  { key: "pricing", label: "قیمت‌گذاری و تخفیف" },
+  { key: "pricing", label: "مدیریت گروهی (قیمت، تخفیف، موجودی)" },
   { key: "messages", label: "پیام به مشتری" },
   { key: "users", label: "کاربران و ادمین‌ها" },
   { key: "backup", label: "پشتیبان‌گیری و بازگردانی" },
@@ -64,7 +64,7 @@ export default function SellerPanel({ name = "" }: { name?: string }) {
       {tab === "orders" && <AdminDashboard />}
       {tab === "stats" && <AdminAnalytics />}
       {tab === "products" && <SellerProducts />}
-      {tab === "pricing" && <AdminPricing />}
+      {tab === "pricing" && <AdminBulk />}
       {tab === "messages" && <SellerMessages />}
       {tab === "users" && <AdminUsers />}
       {tab === "backup" && <AdminBackup canRestore />}

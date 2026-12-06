@@ -5,9 +5,10 @@ import { useEffect, useRef, useState } from "react";
 const A = "/images/nq/";
 /** Desktop banners are wide (≈2.9:1); mobile ones are closer to 1.7:1. */
 const SLIDES = [
-  { d: "navy", m: "b-gnss", alt: "نقشیران؛ مرجع تخصصی تجهیزات نقشه‌برداری مدرن", href: "#shop" },
-  { d: "site", m: "b-total", alt: "تجهیزات نقشه‌برداری برای پروژه‌های حرفه‌ای", href: "#categories" },
-  { d: "b-dark", m: "b-drone", alt: "نقشیران؛ همراه حرفه‌ای شما در تمامی پروژه‌ها", href: "#special-offers" },
+  { d: "hero-d1", m: "hero-m1", alt: "نقشیران؛ فروشگاه تخصصی نقشه‌برداری، انتخاب حرفه‌ای‌ها", href: "#shop" },
+  { d: "hero-d2", m: "hero-m2", alt: "نقشیران؛ تجهیزات نقشه‌برداری با بهترین کیفیت و قیمت", href: "#categories" },
+  { d: "hero-d3", m: "b-total", alt: "دوربین‌های نقشه‌برداری با بهترین کیفیت و قیمت", href: "#shop" },
+  { d: "hero-d4", m: "b-gnss", alt: "تجهیزات نقشه‌برداری با بالاترین کیفیت", href: "#special-offers" },
 ];
 
 /** Digikala/Amazon-style image banner carousel: swipe, arrows, dots, auto-advance. */
@@ -48,8 +49,8 @@ export default function HeroSlider() {
           </picture>
         </a>
       ))}
-      <button type="button" className="bn-arrow" style={{ right: 12 }} onClick={() => go(i - 1)} aria-label="بنر قبلی">›</button>
-      <button type="button" className="bn-arrow" style={{ left: 12 }} onClick={() => go(i + 1)} aria-label="بنر بعدی">‹</button>
+      <button type="button" className="bn-arrow bn-prev" onClick={() => go(i - 1)} aria-label="بنر قبلی"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg></button>
+      <button type="button" className="bn-arrow bn-next" onClick={() => go(i + 1)} aria-label="بنر بعدی"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6" /></svg></button>
       <div className="bn-dots">
         {SLIDES.map((s, n) => <button key={s.d} type="button" aria-label={`بنر ${n + 1}`} onClick={() => setI(n)} className={`bn-dot ${n === i ? "is-on" : ""}`} />)}
       </div>

@@ -1,19 +1,21 @@
-نقشیران — نسخه ۸ (طراحی کامل از صفر)
+نقشیران — نسخه ۹ (فقط فایل‌های تغییرکرده و جدید)
 
-فقط فایل‌های تغییرکرده/جدید در این zip است. محتوایش را در ریپو آپلود کنید (Add file ← Upload files).
+محتوای این zip را در ریپو آپلود کنید (Add file ← Upload files). فایل‌های هم‌نام جایگزین می‌شوند.
 
-فایل‌های جدید:
-  src/styles/naghshiran.css        ← تمام استایل سایت (سیستم طراحی جدید)
-  src/components/MegaMenu.tsx      ← منوی دسته‌بندی تجهیزات
-  src/lib/category-art.ts
+جدید:
+  src/components/AdminBulk.tsx          ← مدیریت گروهی محصولات در پنل مدیر
+  public/images/nq/hero-*.webp , promo-*.webp   ← بنرهای جدید شما
 
-فایل‌های جایگزین‌شونده:
-  src/app/layout.tsx  ، src/app/page.tsx  ، src/app/globals.css
-  src/components/Navbar.tsx ، ProductCatalog.tsx ، Footer.tsx ، DealSpotlight.tsx
-  public/images/catalog/placeholder.svg
+جایگزین‌شونده:
+  src/app/api/admin/pricing/route.ts    (قیمت/تخفیف/موجودی/نمایش برای محصولات انتخابی)
+  src/components/SellerPanel.tsx ، SellerProducts.tsx
+  src/components/HeroSlider.tsx ، OffersCarousel.tsx ، ProductCatalog.tsx
+  src/styles/naghshiran.css
 
-فایلی که باید حذف شود:
-  src/app/nq.css      ← دیگر استفاده نمی‌شود (در گیت‌هاب: فایل را باز کنید، سه‌نقطه، Delete file)
+حذف (اگر هنوز نکرده‌اید):
+  src/app/nq.css
 
-بعد از دیپلوی Ctrl+F5 بزنید. در ریپو چک کنید فایل src/styles/naghshiran.css وجود دارد و
-layout.tsx خط  import "../styles/naghshiran.css";  را دارد.
+پنل مدیر ← تب «مدیریت گروهی»: محصولات را تیک بزنید (یا همه‌ی نتایج فیلتر / کل محصولات)،
+سپس قیمت (افزایش/کاهش درصدی یا مبلغی با پیش‌نمایش، یا قیمت دقیق)، تخفیف، موجودی یا نمایش/پنهان را اعمال کنید.
+محصولات تخفیف‌دار خودکار در ریل «تخفیف‌های ویژه» صفحه اصلی می‌چرخند.
+نکته امنیتی: رمز مدیر را در چت فرستادید؛ بعد از ورود از تب «امنیت حساب» آن را عوض کنید.

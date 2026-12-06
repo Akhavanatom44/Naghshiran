@@ -46,7 +46,7 @@ export default function OffersCarousel({ products }: { products: ProductForCard[
   };
 
   return (
-    <div className="relative" onMouseEnter={() => (pausedUntil.current = Date.now() + 60000)} onMouseLeave={() => (pausedUntil.current = Date.now() + 1500)}>
+    <div className="offers-wrap" onMouseEnter={() => (pausedUntil.current = Date.now() + 60000)} onMouseLeave={() => (pausedUntil.current = Date.now() + 1500)}>
       <div
         ref={track}
         className="offers-track"
@@ -73,8 +73,8 @@ export default function OffersCarousel({ products }: { products: ProductForCard[
       </div>
       {products.length > 1 && (
         <>
-          <button type="button" aria-label="قبلی" onClick={() => step(-1)} className="offers-arrow right-1">›</button>
-          <button type="button" aria-label="بعدی" onClick={() => step(1)} className="offers-arrow left-1">‹</button>
+          <button type="button" aria-label="قبلی" onClick={() => step(-1)} className="offers-arrow prev"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg></button>
+          <button type="button" aria-label="بعدی" onClick={() => step(1)} className="offers-arrow next"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6" /></svg></button>
         </>
       )}
     </div>

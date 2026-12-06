@@ -104,14 +104,10 @@ export default function ProductCatalog({ products, initialQuery = "", initialCat
           </section>
         )}
 
-        <section className="bn-trio" aria-label="معرفی گروه‌های محصول">
-          {([["b-total", "توتال استیشن و دوربین نقشه‌برداری"], ["b-drone", "پهپاد و تکنولوژی روز"], ["b-map", "راهکارهای نوین نقشه‌برداری و مهندسی"]] as const).map(([img, alt]) => (
-            <a key={img} href="#shop" className="bn-card" aria-label={alt}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={`${IMG}${img}.webp`} alt={alt} loading="lazy" />
-            </a>
-          ))}
-        </section>
+        <a href="#shop" className="promo promo-wide hidden md:block" aria-label="نقشیران؛ فروشگاه تجهیزات نقشه‌برداری">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={`${IMG}promo-wide.webp`} alt="نقشیران؛ فروشگاه تجهیزات نقشه‌برداری، کیفیت بالا، قیمت مناسب، پشتیبانی حرفه‌ای" loading="lazy" />
+        </a>
 
         <MyShelves products={products} />
 
@@ -173,12 +169,17 @@ export default function ProductCatalog({ products, initialQuery = "", initialCat
           </div>
         </section>
 
+        <section className="promo-pair" aria-label="پیشنهادهای نقشیران">
+          <a href="#shop" className="promo" aria-label="متر لیزری، دقت در هر اندازه‌گیری">{/* eslint-disable-next-line @next/next/no-img-element */}<img src={`${IMG}promo-laser.webp`} alt="متر لیزری؛ دقت در هر اندازه‌گیری" loading="lazy" /></a>
+          <a href="#shop" className="promo" aria-label="با نقشیران دقیق‌تر اندازه بگیرید">{/* eslint-disable-next-line @next/next/no-img-element */}<img src={`${IMG}promo-field.webp`} alt="با نقشیران دقیق‌تر اندازه بگیرید" loading="lazy" /></a>
+        </section>
+
         <section className="cta" aria-label="مشاوره خرید">
-          <div>
+          <div className="cta-in">
             <p className="t">دستگاه مناسب پروژه‌تان را نمی‌دانید؟</p>
             <p className="s">کارشناسان نقشیران در اصفهان در انتخاب مدل، قیمت و موجودی کنار شما هستند.</p>
+            <a href={STORE_PHONE_TEL} dir="ltr">{STORE_PHONE_DISPLAY}</a>
           </div>
-          <a href={STORE_PHONE_TEL} dir="ltr">{STORE_PHONE_DISPLAY}</a>
         </section>
 
         <section className="band" aria-label="درباره نقشیران">

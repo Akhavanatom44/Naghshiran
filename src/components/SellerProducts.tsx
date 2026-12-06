@@ -6,7 +6,7 @@ import {
   RECEIPT_INPUT_MAX_BYTES,
   RECEIPT_MIME_TYPES,
 } from "@/lib/receipt-image";
-import { faNum, formatToman } from "@/lib/format";
+import { displayCode, faNum, formatToman } from "@/lib/format";
 import { sellingPrice } from "@/lib/product-pricing";
 
 type Product = {
@@ -68,7 +68,7 @@ export default function SellerProducts() {
     .trim()
     .toLowerCase();
   const filtered = products.filter((p) =>
-    `${p.code} ${p.name} ${p.category}`.toLowerCase().includes(normalizedQuery),
+    `${p.code} ${displayCode(p.code)} ${p.name} ${p.category}`.toLowerCase().includes(normalizedQuery),
   );
   function edit(p: Product) {
     setDraft({ ...p });
@@ -437,7 +437,7 @@ export default function SellerProducts() {
               />
               <div className="min-w-0 flex-1">
                 <p className="text-xs text-amber-200">
-                  کد {faNum(p.code)} {!p.isActive && "• غیرفعال / حذف‌شده"}
+                  کد {displayCode(p.code)} {!p.isActive && "• غیرفعال / حذف‌شده"}
                 </p>
                 <h3 className="mt-1 text-sm font-bold">{p.name}</h3>
                 <p className="mt-2 text-xs text-slate-400">
