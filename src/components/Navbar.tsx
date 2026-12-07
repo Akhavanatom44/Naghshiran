@@ -21,7 +21,7 @@ const links = [
   { href: "/#contact", label: "تماس با ما" },
 ];
 
-export default function Navbar({ categories = [] }: { categories?: MegaCategory[] }) {
+export default function Navbar({ categories = [], announcement }: { categories?: MegaCategory[]; announcement?: { enabled: boolean; text: string } }) {
   const { totalCount, clearCart, showToast } = useCart();
   const { user, loading, logout } = useAuth();
   const pathname = usePathname();
@@ -30,12 +30,12 @@ export default function Navbar({ categories = [] }: { categories?: MegaCategory[
 
   return (
     <>
-      <div className="tb hidden md:block">
+      {announcement?.enabled !== false && <div className="tb hidden md:block">
         <div className="wrap">
-          <span className="tb-live"><span className="dk-pulse" />ارسال به سراسر کشور · تحویل حضوری در اصفهان · ضمانت اصالت کالا</span>
+          <span className="tb-live"><span className="dk-pulse" />{announcement?.text ?? "ارسال به سراسر کشور · تحویل حضوری در اصفهان · ضمانت اصالت کالا"}</span>
           <a href={STORE_PHONE_TEL} dir="ltr"><PhoneIcon className="h-3.5 w-3.5 text-[var(--brand)]" />{STORE_PHONE_DISPLAY}</a>
         </div>
-      </div>
+      </div>}
 
       <header className="hd">
         <div className="wrap hd-main">

@@ -7,7 +7,7 @@ import { normalizeSearch } from "@/lib/search";
 
 type Row = { id: number; code: number; name: string; category: string; price: number; discountPercent: number; stock: number; isActive: boolean; imageUrl: string };
 type Sample = { code: number; name: string; from: number; to: number };
-type Tab = "price" | "discount" | "stock" | "visibility";
+type Tab = "price" | "discount" | "stock" | "category" | "visibility";
 type Scope = "picked" | "filtered" | "all";
 type Status = "all" | "discount" | "out" | "hidden" | "ask";
 
@@ -20,7 +20,7 @@ async function call(body: unknown) {
   return data;
 }
 
-const TABS: [Tab, string][] = [["price", "قیمت"], ["discount", "تخفیف"], ["stock", "موجودی"], ["visibility", "نمایش در سایت"]];
+const TABS: [Tab, string][] = [["price", "قیمت"], ["discount", "تخفیف"], ["stock", "موجودی"], ["category", "دسته‌بندی"], ["visibility", "نمایش در سایت"]];
 const STATUSES: [Status, string][] = [["all", "همه"], ["discount", "تخفیف‌دار"], ["out", "ناموجود"], ["ask", "استعلامی"], ["hidden", "پنهان"]];
 
 /** Bulk product manager: pick any products, then change price / discount / stock / visibility in one go. */
@@ -46,6 +46,7 @@ export default function AdminBulk() {
   const [percent, setPercent] = useState("10");
   const [stockMode, setStockMode] = useState<"set" | "add">("set");
   const [stockValue, setStockValue] = useState("");
+  const [newCat, setNewCat] = useState("");
   const panel = useRef<HTMLElement>(null);
 
   const load = useCallback(async () => {
@@ -212,6 +213,15 @@ export default function AdminBulk() {
                 <input className="input-field" inputMode="numeric" placeholder={stockMode === "set" ? "مثلاً ۵" : "مثلاً ۲ یا ‎-۱"} value={stockValue} onChange={(e) => setStockValue(e.target.value)} aria-label="مقدار" />
               </div>
               <button type="button" disabled={busy || stockValue.trim() === "" || !Number.isFinite(parseNum(stockValue))} className="btn-primary ab-btn" onClick={() => { if (!confirmApply("تغییر موجودی")) return; void run(async () => { const r = await call({ action: "set-stock", codes: targetCodes, mode: stockMode, value: Math.round(parseNum(stockValue)) }); await load(); return `موجودی ${faNum(r.affected)} محصول به‌روز شد`; }); }}>اعمال موجودی</button>
+            </div>
+          )}
+
+          {tab === "category" && (
+            <div className="ab-form">
+              <p className="ab-hint">دسته‌بندی محصولات انتخاب‌شده را عوض کنید؛ یک دسته‌ی موجود را بنویسید/انتخاب کنید یا نام یک دسته‌ی جدید بسازید.</p>
+              <input className="input-field" list="ab-cats" value={newCat} onChange={(e) => setNewCat(e.target.value)} placeholder="نام دسته‌بندی" aria-label="دسته‌بندی جدید" maxLength={64} />
+              <datalist id="ab-cats">{categories.map((c) => <option key={c} value={c} />)}</datalist>
+              <button type="button" disabled={busy || !newCat.trim()} className="btn-primary ab-btn" onClick={() => { if (!confirmApply(`انتقال به دسته‌ی «${newCat.trim()}»`)) return; void run(async () => { const r = await call({ action: "set-category", codes: targetCodes, category: newCat.trim() }); await load(); return `${faNum(r.affected)} محصول به «${newCat.trim()}» منتقل شد`; }); }}>انتقال به این دسته</button>
             </div>
           )}
 

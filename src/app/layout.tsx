@@ -13,6 +13,7 @@ import Footer from "@/components/Footer";
 import BackToTop from "@/components/BackToTop";
 import Analytics from "@/components/Analytics";
 import { CATALOG_PRODUCTS } from "@/data/catalog";
+import { getSiteConfig } from "@/lib/site-config-server";
 
 const NAV_CATEGORIES = Object.entries(
   CATALOG_PRODUCTS.reduce<Record<string, number>>((acc, p) => ({ ...acc, [p.category]: (acc[p.category] ?? 0) + 1 }), {}),
@@ -49,7 +50,10 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+export const dynamic = "force-dynamic";
+
+export default async function RootLayout({ children }: { children: ReactNode }) {
+  const siteConfig = await getSiteConfig();
   return (
     <html
       lang="fa"
@@ -64,7 +68,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body className="relative min-h-dvh bg-[var(--bg)] font-[family-name:var(--font-vazirmatn)] text-[var(--ink)] antialiased">
         <AuthProvider>
           <CartProvider>
-            <Navbar categories={NAV_CATEGORIES} />
+            <Navbar categories={NAV_CATEGORIES} announcement={siteConfig.announcement} />
             <div className="min-h-[70vh]">{children}</div>
             <Footer />
             <MobileNav />

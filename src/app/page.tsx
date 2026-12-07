@@ -6,11 +6,13 @@ import ProductCatalog from "@/components/ProductCatalog";
 import type { ProductForCard } from "@/components/ProductCard";
 import { CATALOG_PRODUCTS } from "@/data/catalog";
 import { STORE_PHONE_DISPLAY, STORE_PHONE_TEL } from "@/lib/format";
+import { getSiteConfig } from "@/lib/site-config-server";
 
 export const dynamic = "force-dynamic";
 
 export default async function HomePage({ searchParams }: { searchParams: Promise<{ q?: string; cat?: string }> }) {
   const { q, cat } = await searchParams;
+  const config = await getSiteConfig();
   let items: ProductForCard[] = [];
   let databaseAvailable = true;
   let databaseIsEmpty = false;
@@ -59,7 +61,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
           </div>
         </div>
       )}
-      <ProductCatalog key={`${q ?? ""}|${cat ?? ""}`} products={items} initialQuery={(q ?? "").slice(0, 100)} initialCategory={(cat ?? "").slice(0, 60)} />
+      <ProductCatalog key={`${q ?? ""}|${cat ?? ""}`} products={items} initialQuery={(q ?? "").slice(0, 100)} initialCategory={(cat ?? "").slice(0, 60)} config={config} />
     </>
   );
 }

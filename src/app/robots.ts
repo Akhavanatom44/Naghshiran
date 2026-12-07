@@ -1,10 +1,14 @@
 import type { MetadataRoute } from "next";
+import { headers } from "next/headers";
 
-const SITE = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "");
+export const dynamic = "force-dynamic";
 
-export default function robots(): MetadataRoute.Robots {
+export default async function robots(): Promise<MetadataRoute.Robots> {
+  const h = await headers();
+  const host = h.get("x-forwarded-host") ?? h.get("host") ?? "";
+  const site = (process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") || (host ? `https://${host}` : "")).trim();
   return {
     rules: [{ userAgent: "*", allow: "/", disallow: ["/admin", "/api/", "/cart", "/checkout", "/account", "/orders", "/messages", "/login", "/register"] }],
-    ...(SITE ? { sitemap: `${SITE}/sitemap.xml` } : {}),
+    ...(site ? { sitemap: `${site}/sitemap.xml`, host: site } : {}),
   };
 }

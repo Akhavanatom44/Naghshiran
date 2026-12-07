@@ -33,13 +33,18 @@ const activeSchema = z.object({
   codes: z.array(z.number().int().positive()).min(1).max(1000),
   active: z.boolean(),
 });
+const categorySchema = z.object({
+  action: z.literal("set-category"),
+  codes: z.array(z.number().int().positive()).min(1).max(1000),
+  category: z.string().trim().min(1).max(64),
+});
 const discountSchema = z.object({
   action: z.literal("set-discount"),
   codes: z.array(z.number().int().positive()).min(1).max(500),
   percent: z.number().int().min(0).max(99),
 });
 const clearSchema = z.object({ action: z.literal("clear-all-discounts") });
-const schema = z.discriminatedUnion("action", [bulkSchema, discountSchema, clearSchema, setPriceSchema, stockSchema, activeSchema]);
+const schema = z.discriminatedUnion("action", [bulkSchema, discountSchema, clearSchema, setPriceSchema, stockSchema, activeSchema, categorySchema]);
 
 export async function POST(req: Request) {
   try {
@@ -88,6 +93,15 @@ export async function POST(req: Request) {
         ),
       );
       await logAdminEvent(admin, "products.stock", `${data.codes.length} کالا ${data.mode === "set" ? "=" : "+"} ${data.value}`, req);
+      return Response.json({ ok: true, affected: data.codes.length });
+    }
+    if (data.action === "set-category") {
+      await raw.batch(
+        data.codes.map((code) =>
+          raw.prepare("UPDATE products SET category=?, updated_at=? WHERE code=?").bind(data.category, now, code),
+        ),
+      );
+      await logAdminEvent(admin, "products.category", `${data.codes.length} کالا → ${data.category}`, req);
       return Response.json({ ok: true, affected: data.codes.length });
     }
     if (data.action === "set-active") {

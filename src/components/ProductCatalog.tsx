@@ -10,6 +10,7 @@ import MyShelves from "@/components/MyShelves";
 import { ALL_CATEGORIES as ALL, categoryArt } from "@/lib/category-art";
 import { faNum, STORE_PHONE_DISPLAY, STORE_PHONE_TEL } from "@/lib/format";
 import { normalizeSearch } from "@/lib/search";
+import { DEFAULT_CONFIG, type SiteConfig } from "@/lib/site-config";
 
 type SortOrder = "featured" | "price-ascending" | "price-descending" | "discount";
 const SORTS: [SortOrder, string][] = [["featured", "پیش‌فرض"], ["discount", "بیشترین تخفیف"], ["price-ascending", "ارزان‌ترین"], ["price-descending", "گران‌ترین"]];
@@ -22,7 +23,7 @@ const SERVICES: [string, string, string][] = [
   ["M4 14v-2a8 8 0 0 1 16 0v2M4 14h3v5H4zM17 14h3v5h-3zM20 19c0 1.5-2 2-5 2", "مشاوره تخصصی", "راهنمای انتخاب مدل مناسب"],
 ];
 
-export default function ProductCatalog({ products, initialQuery = "", initialCategory = "" }: { products: ProductForCard[]; initialQuery?: string; initialCategory?: string }) {
+export default function ProductCatalog({ products, initialQuery = "", initialCategory = "", config = DEFAULT_CONFIG }: { products: ProductForCard[]; initialQuery?: string; initialCategory?: string; config?: SiteConfig }) {
   const categories = useMemo(
     () => [...new Set(products.map((p) => p.category).filter((v): v is string => Boolean(v)))],
     [products],
@@ -51,10 +52,11 @@ export default function ProductCatalog({ products, initialQuery = "", initialCat
     () => products.filter((p) => (p.discountPercent ?? 0) > 0 && p.stock > 0).sort((a, b) => (b.discountPercent ?? 0) - (a.discountPercent ?? 0)),
     [products],
   );
-  const spotlight = specialOffers[0];
+  const picked = config.spotlight.mode === "pick" ? products.find((p) => p.code === config.spotlight.code && p.stock > 0 && p.price > 0) : undefined;
+  const spotlight = config.spotlight.mode === "off" ? undefined : picked ?? specialOffers[0];
   const shelves = useMemo(
-    () => categories.map((c) => ({ c, items: products.filter((p) => p.category === c && p.stock > 0 && p.price > 0) })).filter((s) => s.items.length >= 4).sort((a, b) => b.items.length - a.items.length).slice(0, 4),
-    [categories, products],
+    () => categories.map((c) => ({ c, items: products.filter((p) => p.category === c && p.stock > 0 && p.price > 0) })).filter((s) => s.items.length >= 4).sort((a, b) => b.items.length - a.items.length).slice(0, config.shelves.enabled ? config.shelves.count : 0),
+    [categories, products, config.shelves.enabled, config.shelves.count],
   );
   const pickCategory = (c: string) => {
     setActiveCategory(c);
@@ -66,7 +68,7 @@ export default function ProductCatalog({ products, initialQuery = "", initialCat
     <main className="dk-page">
       <div className="wrap stack">
         <div className="top-grid">
-          <HeroSlider />
+          <HeroSlider slides={config.slides} />
           {spotlight && <DealSpotlight product={spotlight} />}
         </div>
 
@@ -91,7 +93,7 @@ export default function ProductCatalog({ products, initialQuery = "", initialCat
           </div>
         </section>
 
-        {specialOffers.length > 0 && (
+        {specialOffers.length > 0 && config.rail.enabled && (
           <section id="special-offers" aria-labelledby="offers-title" className="ofr scroll-mt-36">
             <div className="sec-head">
               <h2 id="offers-title">
@@ -100,14 +102,14 @@ export default function ProductCatalog({ products, initialQuery = "", initialCat
               </h2>
               <span className="ofr-count">{faNum(specialOffers.length)} کالا</span>
             </div>
-            <OffersRail products={specialOffers} />
+            <OffersRail products={specialOffers} speed={config.rail.speed} title={config.rail.title} />
           </section>
         )}
 
-        <a href="#shop" className="promo promo-wide hidden md:block" aria-label="نقشیران؛ فروشگاه تجهیزات نقشه‌برداری">
+        {config.promos.wide && <a href="#shop" className="promo promo-wide hidden md:block" aria-label="نقشیران؛ فروشگاه تجهیزات نقشه‌برداری">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={`${IMG}promo-wide.webp`} alt="نقشیران؛ فروشگاه تجهیزات نقشه‌برداری، کیفیت بالا، قیمت مناسب، پشتیبانی حرفه‌ای" loading="lazy" />
-        </a>
+        </a>}
 
         <MyShelves products={products} />
 
@@ -169,10 +171,10 @@ export default function ProductCatalog({ products, initialQuery = "", initialCat
           </div>
         </section>
 
-        <section className="promo-pair" aria-label="پیشنهادهای نقشیران">
+        {config.promos.pair && <section className="promo-pair" aria-label="پیشنهادهای نقشیران">
           <a href="#shop" className="promo" aria-label="متر لیزری، دقت در هر اندازه‌گیری">{/* eslint-disable-next-line @next/next/no-img-element */}<img src={`${IMG}promo-laser.webp`} alt="متر لیزری؛ دقت در هر اندازه‌گیری" loading="lazy" /></a>
           <a href="#shop" className="promo" aria-label="با نقشیران دقیق‌تر اندازه بگیرید">{/* eslint-disable-next-line @next/next/no-img-element */}<img src={`${IMG}promo-field.webp`} alt="با نقشیران دقیق‌تر اندازه بگیرید" loading="lazy" /></a>
-        </section>
+        </section>}
 
         <section className="cta" aria-label="مشاوره خرید">
           <div className="cta-in">

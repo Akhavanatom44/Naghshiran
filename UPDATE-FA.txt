@@ -1,21 +1,22 @@
-نقشیران — نسخه ۹ (فقط فایل‌های تغییرکرده و جدید)
+نقشیران — نسخه ۱۰ (فقط فایل‌های تغییرکرده و جدید؛ نسخه ۹ اعمال شده فرض شده)
 
-محتوای این zip را در ریپو آپلود کنید (Add file ← Upload files). فایل‌های هم‌نام جایگزین می‌شوند.
+محتوای zip را در ریپو آپلود کنید (Add file ← Upload files). فایل‌های هم‌نام جایگزین می‌شوند.
+حذف فایل: لازم نیست (فقط اگر src/app/nq.css هنوز هست، حذفش کنید).
 
 جدید:
-  src/components/AdminBulk.tsx          ← مدیریت گروهی محصولات در پنل مدیر
-  public/images/nq/hero-*.webp , promo-*.webp   ← بنرهای جدید شما
+  src/lib/site-config.ts ، src/lib/site-config-server.ts
+  src/app/api/admin/site-config/route.ts
+  src/components/AdminSite.tsx          ← تب «ظاهر سایت» در پنل مدیر
 
 جایگزین‌شونده:
-  src/app/api/admin/pricing/route.ts    (قیمت/تخفیف/موجودی/نمایش برای محصولات انتخابی)
-  src/components/SellerPanel.tsx ، SellerProducts.tsx
-  src/components/HeroSlider.tsx ، OffersCarousel.tsx ، ProductCatalog.tsx
+  src/app/layout.tsx ، page.tsx ، sitemap.ts ، robots.ts
+  src/components/HeroSlider.tsx ، OffersRail.tsx ، ProductCatalog.tsx ، Navbar.tsx
+  src/components/SellerPanel.tsx ، AdminBulk.tsx
+  src/app/api/admin/pricing/route.ts
   src/styles/naghshiran.css
 
-حذف (اگر هنوز نکرده‌اید):
-  src/app/nq.css
-
-پنل مدیر ← تب «مدیریت گروهی»: محصولات را تیک بزنید (یا همه‌ی نتایج فیلتر / کل محصولات)،
-سپس قیمت (افزایش/کاهش درصدی یا مبلغی با پیش‌نمایش، یا قیمت دقیق)، تخفیف، موجودی یا نمایش/پنهان را اعمال کنید.
-محصولات تخفیف‌دار خودکار در ریل «تخفیف‌های ویژه» صفحه اصلی می‌چرخند.
-نکته امنیتی: رمز مدیر را در چت فرستادید؛ بعد از ورود از تب «امنیت حساب» آن را عوض کنید.
+نقشه‌ی سایت برای گوگل:
+  ۱) بعد از دیپلوی آدرس  آدرس‌سایت/sitemap.xml  را در مرورگر باز کنید؛ باید فهرست محصولات را ببینید.
+  ۲) در Google Search Console سایت را اضافه کنید، بخش Sitemaps، عبارت  sitemap.xml  را وارد و Submit کنید.
+  این فایل خودکار ساخته می‌شود و با اضافه/پنهان شدن محصولات همیشه به‌روز است؛ نیازی به آپلود دستی نیست.
+  آدرس robots.txt هم خودکار به آن اشاره می‌کند.
