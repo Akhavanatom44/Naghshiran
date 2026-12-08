@@ -32,6 +32,7 @@ export default function ProductCatalog({ products, initialQuery = "", initialCat
   const [activeCategory, setActiveCategory] = useState(initialCategory && categories.includes(initialCategory) ? initialCategory : ALL);
   const [sortOrder, setSortOrder] = useState<SortOrder>("featured");
   const [inStock, setInStock] = useState(false);
+  const [more, setMore] = useState({ sig: "", n: 24 });
   const countOf = (c: string) => (c === ALL ? products.length : products.filter((p) => p.category === c).length);
 
   const visibleProducts = useMemo(() => {
@@ -47,6 +48,11 @@ export default function ProductCatalog({ products, initialQuery = "", initialCat
     if (sortOrder === "discount") return matches.sort((a, b) => (b.discountPercent ?? 0) - (a.discountPercent ?? 0));
     return matches;
   }, [products, query, activeCategory, sortOrder, inStock]);
+
+  // Show the grid in pages of 24 (resets whenever a filter changes) so the DOM and image requests stay small.
+  const sig = `${query}|${activeCategory}|${sortOrder}|${inStock}`;
+  const limit = more.sig === sig ? more.n : 24;
+  const pageItems = visibleProducts.slice(0, limit);
 
   const specialOffers = useMemo(
     () => products.filter((p) => (p.discountPercent ?? 0) > 0 && p.stock > 0).sort((a, b) => (b.discountPercent ?? 0) - (a.discountPercent ?? 0)),
@@ -86,7 +92,7 @@ export default function ProductCatalog({ products, initialQuery = "", initialCat
           <div className="cc-row">
             {[ALL, ...categories].map((c) => (
               <button key={c} type="button" onClick={() => pickCategory(c)} className={`cc ${activeCategory === c ? "is-active" : ""}`}>
-                <i>{/* eslint-disable-next-line @next/next/no-img-element */}<img src={`${IMG}${categoryArt(c)}.webp`} alt="" loading="lazy" /></i>
+                <i>{/* eslint-disable-next-line @next/next/no-img-element */}<img src={`${IMG}t-${categoryArt(c)}.webp`} alt="" width={60} height={60} loading="lazy" decoding="async" /></i>
                 <span>{c}</span>
               </button>
             ))}
@@ -114,9 +120,9 @@ export default function ProductCatalog({ products, initialQuery = "", initialCat
         <MyShelves products={products} />
 
         {shelves.map(({ c, items }) => (
-          <section key={c} className="panel" aria-label={c}>
+          <section key={c} className="panel cv" aria-label={c}>
             <div className="st"><h2>{c}</h2><button type="button" className="nq-more" onClick={() => pickCategory(c)}>مشاهده همه ({faNum(countOf(c))}) ←</button></div>
-            <OffersCarousel products={items.slice(0, 12)} />
+            <OffersCarousel products={items.slice(0, 8)} />
           </section>
         ))}
 
@@ -164,19 +170,27 @@ export default function ProductCatalog({ products, initialQuery = "", initialCat
                 </div>
               ) : (
                 <div className="pgrid">
-                  {visibleProducts.map((p, i) => <ProductCard key={p.id} product={p} index={i} />)}
+                  {pageItems.map((p, i) => <ProductCard key={p.id} product={p} index={i} />)}
+                </div>
+              )}
+              {visibleProducts.length > limit && (
+                <div className="more-row">
+                  <button type="button" className="pc-btn" onClick={() => setMore({ sig, n: limit + 24 })}>نمایش {faNum(Math.min(24, visibleProducts.length - limit))} محصول دیگر</button>
+                  <button type="button" className="nq-more" onClick={() => setMore({ sig, n: visibleProducts.length })}>نمایش همه ({faNum(visibleProducts.length)})</button>
                 </div>
               )}
             </div>
           </div>
         </section>
 
-        {config.promos.pair && <section className="promo-pair" aria-label="پیشنهادهای نقشیران">
+        {config.promos.pair && <section className="promo-pair cv" aria-label="پیشنهادهای نقشیران">
           <a href="#shop" className="promo" aria-label="متر لیزری، دقت در هر اندازه‌گیری">{/* eslint-disable-next-line @next/next/no-img-element */}<img src={`${IMG}promo-laser.webp`} alt="متر لیزری؛ دقت در هر اندازه‌گیری" loading="lazy" /></a>
           <a href="#shop" className="promo" aria-label="با نقشیران دقیق‌تر اندازه بگیرید">{/* eslint-disable-next-line @next/next/no-img-element */}<img src={`${IMG}promo-field.webp`} alt="با نقشیران دقیق‌تر اندازه بگیرید" loading="lazy" /></a>
         </section>}
 
-        <section className="cta" aria-label="مشاوره خرید">
+        <section className="cta cv" aria-label="مشاوره خرید">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img className="cta-bg" src={`${IMG}hero-golden.webp`} alt="" loading="lazy" decoding="async" width={1800} height={600} />
           <div className="cta-in">
             <p className="t">دستگاه مناسب پروژه‌تان را نمی‌دانید؟</p>
             <p className="s">کارشناسان نقشیران در اصفهان در انتخاب مدل، قیمت و موجودی کنار شما هستند.</p>
@@ -184,7 +198,7 @@ export default function ProductCatalog({ products, initialQuery = "", initialCat
           </div>
         </section>
 
-        <section className="band" aria-label="درباره نقشیران">
+        <section className="band cv" aria-label="درباره نقشیران">
           <div style={{ position: "relative", zIndex: 1 }}>
             <h2>نقشیران؛ همراه حرفه‌ای شما در دنیای نقشه‌برداری</h2>
             <p>فروشگاه تخصصی تجهیزات نقشه‌برداری و ژئوماتیک در اصفهان. خرید امن با فیش واریزی، تأیید سریع سفارش و ارسال به سراسر کشور یا تحویل حضوری.</p>

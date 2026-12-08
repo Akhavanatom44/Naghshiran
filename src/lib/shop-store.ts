@@ -1,11 +1,14 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useSyncExternalStore } from "react";
 
-/** Wishlist and recently-viewed lists live in this browser only (localStorage). */
+/** Wishlist and recently-viewed lists live in this browser only (localStorage), shared by every card through one store. */
 const FAV = "nq-favs";
 const REC = "nq-recent";
-const EVT = "nq-store";
+const EMPTY: number[] = [];
+const cache: Record<string, number[] | undefined> = {};
+const listeners = new Set<() => void>();
+let wired = false;
 
 function read(key: string): number[] {
   try {
@@ -15,35 +18,38 @@ function read(key: string): number[] {
     return [];
   }
 }
+const load = (key: string) => (cache[key] ??= read(key));
+const emit = () => listeners.forEach((l) => l());
 
 function write(key: string, value: number[]) {
+  cache[key] = value;
   try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* storage blocked: list lasts for this visit only */ }
-  window.dispatchEvent(new Event(EVT));
+  emit();
 }
 
-function useList(key: string) {
-  const [ids, setIds] = useState<number[]>([]);
-  useEffect(() => {
-    const sync = () => setIds(read(key));
-    sync();
-    window.addEventListener(EVT, sync);
-    window.addEventListener("storage", sync);
-    return () => { window.removeEventListener(EVT, sync); window.removeEventListener("storage", sync); };
-  }, [key]);
-  return ids;
+function subscribe(cb: () => void) {
+  listeners.add(cb);
+  if (!wired) {
+    wired = true;
+    window.addEventListener("storage", () => { delete cache[FAV]; delete cache[REC]; emit(); });
+  }
+  return () => { listeners.delete(cb); };
 }
+const getFav = () => load(FAV);
+const getRec = () => load(REC);
+const getServer = () => EMPTY;
 
 export function useFavorites() {
-  const ids = useList(FAV);
+  const ids = useSyncExternalStore(subscribe, getFav, getServer);
   const toggle = useCallback((code: number) => {
-    const cur = read(FAV);
+    const cur = load(FAV);
     write(FAV, cur.includes(code) ? cur.filter((c) => c !== code) : [code, ...cur].slice(0, 50));
   }, []);
   return { ids, has: (code: number) => ids.includes(code), toggle };
 }
 
-export const useRecent = () => useList(REC);
+export const useRecent = () => useSyncExternalStore(subscribe, getRec, getServer);
 
 export function pushRecent(code: number) {
-  write(REC, [code, ...read(REC).filter((c) => c !== code)].slice(0, 12));
+  write(REC, [code, ...load(REC).filter((c) => c !== code)].slice(0, 12));
 }

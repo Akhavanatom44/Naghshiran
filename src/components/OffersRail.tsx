@@ -6,7 +6,8 @@ import { faNum } from "@/lib/format";
 
 /** "Discount train": an engine pulls the discounted products (wagons on rails) slowly across the page. */
 export default function OffersRail({ products, speed = "slow", title = "قطار تخفیف‌های ویژه" }: { products: ProductForCard[]; speed?: SiteConfig["rail"]["speed"]; title?: string }) {
-  const base = products.length < 6 ? [...products, ...products, ...products] : products;
+  const shown = products.slice(0, 8);
+  const base = shown.length < 6 ? [...shown, ...shown, ...shown] : shown;
   const seconds = Math.max(30, Math.round(base.length * RAIL_SECONDS_PER_CARD[speed] + 8));
   const train = (copy: number) => (
     <>
@@ -19,7 +20,7 @@ export default function OffersRail({ products, speed = "slow", title = "قطار
       </div>
       {base.map((p, i) => (
         <div key={`${copy}-${p.id}-${i}`} className="nq-rail-item wagon" aria-hidden={copy > 0 ? true : undefined}>
-          <ProductCard product={p} index={i} compact />
+          <ProductCard product={p} index={copy === 0 ? i : 60 + i} compact />
           <span className="nq-wheels"><i /><i /></span>
         </div>
       ))}

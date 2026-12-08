@@ -22,10 +22,10 @@ function resolve(slides: SlideCfg[]): Resolved[] {
 const src = (v: string) => (v.startsWith("/") ? v : `${A}${v}.webp`);
 
 /** 3D "stage": cut-out equipment floating over a navy contour-map backdrop; tilts with the pointer. */
-function RichSlide({ variant, href, active }: { variant: "offers" | "gnss"; href: string; active: boolean }) {
+function RichSlide({ variant, href, active, show }: { variant: "offers" | "gnss"; href: string; active: boolean; show: boolean }) {
   const offers = variant === "offers";
   return (
-    <div className={`rs rs-${variant}`}>
+    <div className={`rs rs-${variant} ${active ? "on" : "off"}`}>
       <div className="rs-text">
         <span className="rs-chip"><i />{offers ? "فرصت خرید اقتصادی" : "موقعیت‌یابی دقیق"}</span>
         <h2>{offers ? <>تخفیف‌های ویژه<br /><b>روی تجهیزات منتخب</b></> : <>گیرنده‌های GNSS<br /><b>دقت بیشتر در هر پروژه</b></>}</h2>
@@ -37,9 +37,9 @@ function RichSlide({ variant, href, active }: { variant: "offers" | "gnss"; href
         <span className="rs-disc" /><span className="rs-ring" />
         <div className="rs-3d">
           {/* eslint-disable @next/next/no-img-element */}
-          {offers ? (
+          {!show ? null : offers ? (
             <>
-              <img className="rs-main" src={`${A}p-rotary.webp`} alt="" draggable={false} />
+              <img className="rs-main" src={`${A}p-rotary.webp`} alt="" draggable={false} fetchPriority="high" />
               <img className="rs-sat a" src={`${A}p-handheld.webp`} alt="" draggable={false} />
               <img className="rs-sat b" src={`${A}i-case.webp`} alt="" draggable={false} />
               <img className="rs-sat c" src={`${A}i-target.webp`} alt="" draggable={false} />
@@ -67,6 +67,8 @@ export default function HeroSlider({ slides }: { slides: SlideCfg[] }) {
   const [dx, setDx] = useState(0);
   const [dragging, setDragging] = useState(false);
   const [paused, setPaused] = useState(false);
+  // Images of a slide are only requested once it is current or next, so the first paint stays light.
+  const [seen, setSeen] = useState<number[]>([0]);
   const box = useRef<HTMLElement>(null);
   const start = useRef<{ x: number; t: number } | null>(null);
   const moved = useRef(false);
@@ -77,6 +79,11 @@ export default function HeroSlider({ slides }: { slides: SlideCfg[] }) {
     const t = setTimeout(() => setI((v) => (v + 1) % count), AUTOPLAY_MS);
     return () => clearTimeout(t);
   }, [i, paused, dragging, count]);
+
+  useEffect(() => {
+    if (count < 2) return;
+    setSeen((v) => { const want = [i, (i + 1) % count]; return want.every((n) => v.includes(n)) ? v : [...new Set([...v, ...want])]; });
+  }, [i, count]);
 
   if (count === 0) return null;
 
@@ -130,14 +137,16 @@ export default function HeroSlider({ slides }: { slides: SlideCfg[] }) {
       <div className={`bn-track ${dragging ? "is-drag" : ""}`} style={{ transform: `translateX(calc(${i * 100}% + ${dx}px))` }}>
         {list.map((s, n) =>
           s.kind === "rich" ? (
-            <div key={s.id} className="bn-slide" aria-hidden={n !== i}><RichSlide variant={s.variant ?? "offers"} href={s.href} active={n === i} /></div>
+            <div key={s.id} className="bn-slide" aria-hidden={n !== i}><RichSlide variant={s.variant ?? "offers"} href={s.href} active={n === i} show={seen.includes(n)} /></div>
           ) : (
             <a key={s.id} href={s.href} className="bn-slide" aria-hidden={n !== i} tabIndex={n === i ? 0 : -1} aria-label={s.alt} draggable={false}>
-              <picture>
-                <source media="(min-width: 768px)" srcSet={src(s.d ?? "")} />
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={src(s.m ?? s.d ?? "")} alt={s.alt} loading={n === 0 ? "eager" : "lazy"} draggable={false} />
-              </picture>
+              {seen.includes(n) && (
+                <picture>
+                  <source media="(min-width: 768px)" srcSet={src(s.d ?? "")} />
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={src(s.m ?? s.d ?? "")} alt={s.alt} draggable={false} width={1600} height={600} fetchPriority={n === 0 ? "high" : "auto"} />
+                </picture>
+              )}
             </a>
           ),
         )}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useRef } from "react";
 import ProductCard, { type ProductForCard } from "@/components/ProductCard";
 
 /** Auto-advancing, swipeable (touch + mouse drag) horizontal product slider, RTL-safe. */
@@ -22,15 +22,6 @@ export default function OffersCarousel({ products }: { products: ProductForCard[
     const n = products.length;
     pausedUntil.current = Date.now() + 6000;
     goTo((index.current + dir + n) % n);
-  }, [goTo, products.length]);
-
-  useEffect(() => {
-    if (products.length < 2 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const timer = setInterval(() => {
-      if (Date.now() < pausedUntil.current || document.hidden) return;
-      goTo((index.current + 1) % products.length);
-    }, 3500);
-    return () => clearInterval(timer);
   }, [goTo, products.length]);
 
   const syncIndex = () => {

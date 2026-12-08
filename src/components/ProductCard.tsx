@@ -56,7 +56,7 @@ export default function ProductCard({ product, index = 0, compact = false }: { p
 
   return (
     <article
-      className={`pc ${compact ? "compact" : ""}`}
+      className={`pc ${compact ? "compact" : ""} ${!compact && index < 12 ? "pc-in" : ""}`}
       style={{ ["--i" as string]: Math.min(index, 12) }}
       onPointerMove={(e) => {
         if (e.pointerType !== "mouse") return;
@@ -73,7 +73,7 @@ export default function ProductCard({ product, index = 0, compact = false }: { p
           code={product.code}
           name={product.name}
           imageUrl={product.imageUrl}
-          loading={index < 8 ? "eager" : "lazy"}
+          loading={index < 4 ? "eager" : "lazy"}
           className="pc-im"
         />
       </Link>

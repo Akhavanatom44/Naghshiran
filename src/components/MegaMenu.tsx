@@ -37,7 +37,7 @@ export default function MegaMenu({ categories }: { categories: MegaCategory[] })
           {categories.map((c) => (
             <Link key={c.name} href={`/?cat=${encodeURIComponent(c.name)}#shop`} className="mega-item" role="menuitem" onClick={() => setOpen(false)}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <i><img src={`/images/nq/${categoryArt(c.name)}.webp`} alt="" loading="lazy" width={36} height={36} /></i>
+              <i><img src={`/images/nq/t-${categoryArt(c.name)}.webp`} alt="" loading="lazy" width={36} height={36} /></i>
               <span><b>{c.name}</b><small>{faNum(c.count)} کالا</small></span>
             </Link>
           ))}
