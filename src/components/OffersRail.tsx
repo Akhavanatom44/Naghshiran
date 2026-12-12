@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef, useState } from "react";
 import ProductCard, { type ProductForCard } from "@/components/ProductCard";
 import { RAIL_SECONDS_PER_CARD, type SiteConfig } from "@/lib/site-config";
 import { faNum } from "@/lib/format";
@@ -9,6 +10,15 @@ export default function OffersRail({ products, speed = "slow", title = "قطار
   const shown = products.slice(0, 8);
   const base = shown.length < 6 ? [...shown, ...shown, ...shown] : shown;
   const seconds = Math.max(30, Math.round(base.length * RAIL_SECONDS_PER_CARD[speed] + 8));
+  const box = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(true);
+  useEffect(() => {
+    const el = box.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting), { rootMargin: "120px" });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
   const train = (copy: number) => (
     <>
       <div className="nq-engine" aria-hidden="true">
@@ -27,7 +37,7 @@ export default function OffersRail({ products, speed = "slow", title = "قطار
     </>
   );
   return (
-    <div className="nq-train" aria-label="کالاهای تخفیف‌دار">
+    <div ref={box} className={`nq-train ${visible ? "" : "is-off"}`} aria-label="کالاهای تخفیف‌دار">
       <div className="nq-rail">
         <div className="nq-rail-track" style={{ ["--rail" as string]: `${seconds}s` }}>
           {train(0)}

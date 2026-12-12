@@ -1,22 +1,14 @@
-نقشیران — نسخه ۱۰ (فقط فایل‌های تغییرکرده و جدید؛ نسخه ۹ اعمال شده فرض شده)
+نقشیران — نسخه ۱۳ (فقط فایل‌های تغییرکرده؛ نسخه ۱۲ اعمال شده فرض شده)
 
-محتوای zip را در ریپو آپلود کنید (Add file ← Upload files). فایل‌های هم‌نام جایگزین می‌شوند.
-حذف فایل: لازم نیست (فقط اگر src/app/nq.css هنوز هست، حذفش کنید).
+محتوای zip را در ریپو آپلود کنید (Add file ← Upload files). فایل‌های هم‌نام جایگزین می‌شوند. حذف فایل لازم نیست.
 
-جدید:
-  src/lib/site-config.ts ، src/lib/site-config-server.ts
-  src/app/api/admin/site-config/route.ts
-  src/components/AdminSite.tsx          ← تب «ظاهر سایت» در پنل مدیر
+- عکس بنرها بازفشرده شد (حدود ۴۰٪ سبک‌تر، با همان کیفیت ظاهری): public/images/nq/hero-*.webp ، promo-*.webp ، b-*.webp
+- بهینه‌سازی انیمیشن‌ها و سایه‌ها، توقف قطار وقتی روی صفحه نیست، حذف افکت نور دنبال‌کننده‌ی ماوس
+- موبایل: فقط ردیف جست‌وجو هنگام اسکرول بالای صفحه می‌ماند (فضای بیشتر برای محتوا)
+- بنر پهن «نقشیران» روی موبایل بارگذاری نمی‌شود
 
-جایگزین‌شونده:
-  src/app/layout.tsx ، page.tsx ، sitemap.ts ، robots.ts
-  src/components/HeroSlider.tsx ، OffersRail.tsx ، ProductCatalog.tsx ، Navbar.tsx
-  src/components/SellerPanel.tsx ، AdminBulk.tsx
-  src/app/api/admin/pricing/route.ts
+فایل‌ها:
   src/styles/naghshiran.css
-
-نقشه‌ی سایت برای گوگل:
-  ۱) بعد از دیپلوی آدرس  آدرس‌سایت/sitemap.xml  را در مرورگر باز کنید؛ باید فهرست محصولات را ببینید.
-  ۲) در Google Search Console سایت را اضافه کنید، بخش Sitemaps، عبارت  sitemap.xml  را وارد و Submit کنید.
-  این فایل خودکار ساخته می‌شود و با اضافه/پنهان شدن محصولات همیشه به‌روز است؛ نیازی به آپلود دستی نیست.
-  آدرس robots.txt هم خودکار به آن اشاره می‌کند.
+  src/components/OffersRail.tsx ، ProductCard.tsx ، ProductCatalog.tsx
+  src/app/products/[code]/page.tsx
+  public/images/nq/ (۱۴ عکس بازفشرده)

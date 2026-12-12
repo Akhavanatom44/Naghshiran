@@ -10,6 +10,7 @@ import MyShelves from "@/components/MyShelves";
 import { ALL_CATEGORIES as ALL, categoryArt } from "@/lib/category-art";
 import { faNum, STORE_PHONE_DISPLAY, STORE_PHONE_TEL } from "@/lib/format";
 import { normalizeSearch } from "@/lib/search";
+import { categoryRank, sortCategories } from "@/lib/category-order";
 import { DEFAULT_CONFIG, type SiteConfig } from "@/lib/site-config";
 
 type SortOrder = "featured" | "price-ascending" | "price-descending" | "discount";
@@ -25,7 +26,7 @@ const SERVICES: [string, string, string][] = [
 
 export default function ProductCatalog({ products, initialQuery = "", initialCategory = "", config = DEFAULT_CONFIG }: { products: ProductForCard[]; initialQuery?: string; initialCategory?: string; config?: SiteConfig }) {
   const categories = useMemo(
-    () => [...new Set(products.map((p) => p.category).filter((v): v is string => Boolean(v)))],
+    () => sortCategories([...new Set(products.map((p) => p.category).filter((v): v is string => Boolean(v)))]),
     [products],
   );
   const [query, setQuery] = useState(initialQuery);
@@ -46,7 +47,8 @@ export default function ProductCatalog({ products, initialQuery = "", initialCat
     if (sortOrder === "price-ascending") return matches.sort((a, b) => a.price - b.price);
     if (sortOrder === "price-descending") return matches.sort((a, b) => b.price - a.price);
     if (sortOrder === "discount") return matches.sort((a, b) => (b.discountPercent ?? 0) - (a.discountPercent ?? 0));
-    return matches;
+    // Default order: main instruments first, then accessories; available items before sold-out ones.
+    return matches.sort((a, b) => categoryRank(a.category) - categoryRank(b.category) || Number(b.stock > 0) - Number(a.stock > 0) || a.code - b.code);
   }, [products, query, activeCategory, sortOrder, inStock]);
 
   // Show the grid in pages of 24 (resets whenever a filter changes) so the DOM and image requests stay small.
@@ -61,7 +63,7 @@ export default function ProductCatalog({ products, initialQuery = "", initialCat
   const picked = config.spotlight.mode === "pick" ? products.find((p) => p.code === config.spotlight.code && p.stock > 0 && p.price > 0) : undefined;
   const spotlight = config.spotlight.mode === "off" ? undefined : picked ?? specialOffers[0];
   const shelves = useMemo(
-    () => categories.map((c) => ({ c, items: products.filter((p) => p.category === c && p.stock > 0 && p.price > 0) })).filter((s) => s.items.length >= 4).sort((a, b) => b.items.length - a.items.length).slice(0, config.shelves.enabled ? config.shelves.count : 0),
+    () => categories.map((c) => ({ c, items: products.filter((p) => p.category === c && p.stock > 0 && p.price > 0) })).filter((s) => s.items.length >= 4).slice(0, config.shelves.enabled ? config.shelves.count : 0),
     [categories, products, config.shelves.enabled, config.shelves.count],
   );
   const pickCategory = (c: string) => {
@@ -112,7 +114,7 @@ export default function ProductCatalog({ products, initialQuery = "", initialCat
           </section>
         )}
 
-        {config.promos.wide && <a href="#shop" className="promo promo-wide hidden md:block" aria-label="نقشیران؛ فروشگاه تجهیزات نقشه‌برداری">
+        {config.promos.wide && <a href="#shop" className="promo promo-wide" aria-label="نقشیران؛ فروشگاه تجهیزات نقشه‌برداری">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={`${IMG}promo-wide.webp`} alt="نقشیران؛ فروشگاه تجهیزات نقشه‌برداری، کیفیت بالا، قیمت مناسب، پشتیبانی حرفه‌ای" loading="lazy" />
         </a>}

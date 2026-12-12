@@ -91,7 +91,7 @@ export default async function ProductPage({ params }: Props) {
                 <p className="now">قیمت این کالا استعلامی است</p>
               ) : (
                 <>
-                  {hasDiscount && <p><del>{faNum(product.originalPrice!)}</del><span className="save">{faNum(product.originalPrice! - product.price)} تومان سود شما</span></p>}
+                  {hasDiscount && <p className="old"><del>{faNum(product.originalPrice!)}</del><span className="save">{faNum(product.originalPrice! - product.price)} تومان سود شما</span></p>}
                   <p className="now">{faNum(product.price)}<small>تومان</small></p>
                 </>
               )}
@@ -134,6 +134,7 @@ export default async function ProductPage({ params }: Props) {
 
       {!onRequest && !out && (
         <div className="pdp-bar">
+          <style>{"@media (max-width: 767px) { .cart-summary-bar { display: none !important; } }"}</style>
           <div className="pdp-bar-price"><small>قیمت</small><b>{faNum(product.price)}<em>تومان</em></b></div>
           <AddToCartPanel product={product} variant="bar" />
         </div>

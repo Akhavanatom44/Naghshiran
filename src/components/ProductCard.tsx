@@ -58,12 +58,6 @@ export default function ProductCard({ product, index = 0, compact = false }: { p
     <article
       className={`pc ${compact ? "compact" : ""} ${!compact && index < 12 ? "pc-in" : ""}`}
       style={{ ["--i" as string]: Math.min(index, 12) }}
-      onPointerMove={(e) => {
-        if (e.pointerType !== "mouse") return;
-        const r = e.currentTarget.getBoundingClientRect();
-        e.currentTarget.style.setProperty("--mx", `${e.clientX - r.left}px`);
-        e.currentTarget.style.setProperty("--my", `${e.clientY - r.top}px`);
-      }}
     >
       <FavoriteButton code={product.code} name={product.name} />
       <Link href={`/products/${product.code}`} className="pc-img" aria-label={`مشاهده ${product.name}`}>
