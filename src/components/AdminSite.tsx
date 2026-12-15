@@ -124,6 +124,14 @@ export default function AdminSite() {
       </section>
 
       <section className="panel sc-sec">
+        <h2 className="nq-h">سئو و ایندکس شدن در گوگل</h2>
+        <p className="ab-hint">برای تأیید مالکیت سایت در Google Search Console، روش «HTML tag» را انتخاب کنید و فقط مقدار <b dir="ltr">content</b> برچسب را اینجا بنویسید (نه کل برچسب). سپس «ذخیره‌ی تنظیمات» را بزنید و در گوگل «Verify» کنید.</p>
+        <input className="input-field" dir="ltr" maxLength={100} placeholder="مثلاً: AbCdEf123_xyz..." value={cfg.seo.googleVerification} onChange={(e) => set("seo", { googleVerification: e.target.value.trim() })} aria-label="کد تأیید گوگل" />
+        <textarea className="input-field" rows={3} maxLength={300} placeholder="توضیح صفحه‌ی اصلی در نتایج گوگل (اختیاری؛ حدود ۱۵۰ تا ۱۶۰ حرف بهترین است)" value={cfg.seo.description} onChange={(e) => set("seo", { description: e.target.value })} aria-label="توضیح صفحه اصلی" />
+        <p className="ab-hint">نقشه‌ی سایت خودکار در آدرس <b dir="ltr">/sitemap.xml</b> ساخته می‌شود.</p>
+      </section>
+
+      <section className="panel sc-sec">
         <h2 className="nq-h">قفسه‌ها و بنرهای تبلیغاتی</h2>
         <label className="sc-check"><input type="checkbox" checked={cfg.shelves.enabled} onChange={(e) => set("shelves", { enabled: e.target.checked })} />قفسه‌ی محصولات هر دسته‌بندی</label>
         {cfg.shelves.enabled && <div className="ab-quick">{[1, 2, 3, 4, 5, 6].map((n) => <button key={n} type="button" className={cfg.shelves.count === n ? "is-on" : ""} onClick={() => set("shelves", { count: n })}>{n.toLocaleString("fa-IR")} قفسه</button>)}</div>}

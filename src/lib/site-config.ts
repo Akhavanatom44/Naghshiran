@@ -1,17 +1,15 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 /** Storefront settings the manager can change from the admin panel (stored as JSON in app_settings). */
 
-export type SlideKind = "img" | "rich";
-export type BuiltinSlide = { label: string; kind: SlideKind; d?: string; m?: string; variant?: "offers" | "gnss"; alt: string; href: string };
+export type SlideKind = "img";
+export type BuiltinSlide = { label: string; kind: SlideKind; d: string; m: string; alt: string; href: string };
 
 /** Slides that ship with the site. Ids are stable; the manager can reorder or switch them off. */
 export const BUILTIN_SLIDES: Record<string, BuiltinSlide> = {
-  "rich-offers": { label: "اسلاید سه‌بعدی «تخفیف‌های ویژه»", kind: "rich", variant: "offers", alt: "تخفیف‌های ویژه نقشیران", href: "#special-offers" },
-  "rich-gnss": { label: "اسلاید سه‌بعدی «گیرنده GNSS»", kind: "rich", variant: "gnss", alt: "گیرنده‌های GNSS و GPS", href: "#shop" },
-  d1: { label: "بنر: انتخاب حرفه‌ای‌ها (مرد با توتال استیشن)", kind: "img", d: "hero-d1", m: "hero-m1", alt: "نقشیران؛ فروشگاه تخصصی نقشه‌برداری، انتخاب حرفه‌ای‌ها", href: "#shop" },
-  d2: { label: "بنر: بهترین کیفیت و قیمت", kind: "img", d: "hero-d2", m: "hero-m2", alt: "نقشیران؛ تجهیزات نقشه‌برداری با بهترین کیفیت و قیمت", href: "#categories" },
-  d3: { label: "بنر: دوربین‌های نقشه‌برداری", kind: "img", d: "hero-d3", m: "b-total", alt: "دوربین‌های نقشه‌برداری با بهترین کیفیت و قیمت", href: "#shop" },
-  d4: { label: "بنر: بالاترین کیفیت", kind: "img", d: "hero-d4", m: "b-gnss", alt: "تجهیزات نقشه‌برداری با بالاترین کیفیت", href: "#special-offers" },
+  n1: { label: "بنر ۱: تجهیزات تخصصی نقشه‌برداری (توتال استیشن و کارگاه)", kind: "img", d: "hero-n1", m: "hero-n1-m", alt: "نقشیران؛ تجهیزات تخصصی نقشه‌برداری، دقت، کیفیت و اطمینان در هر پروژه", href: "#shop" },
+  n2: { label: "بنر ۲: تجهیزات مهندسی نقشه‌برداری (غروب)", kind: "img", d: "hero-n2", m: "hero-n2-m", alt: "نقشیران؛ تجهیزات مهندسی نقشه‌برداری، ضمانت اصالت کالا، ارسال به سراسر کشور", href: "#categories" },
+  n3: { label: "بنر ۳: کیفیت بالا، قیمت مناسب، پشتیبانی حرفه‌ای", kind: "img", d: "hero-n3", m: "hero-n3-m", alt: "نقشیران؛ کیفیت بالا، قیمت مناسب، پشتیبانی حرفه‌ای و تحویل حضوری در اصفهان", href: "#shop" },
+  n4: { label: "بنر ۴: توتال استیشن و برج میلاد", kind: "img", d: "hero-n4", m: "hero-n4-m", alt: "نقشیران؛ تجهیزات مهندسی نقشه‌برداری، مشاوره تخصصی و ارسال سریع", href: "#special-offers" },
 };
 
 export type SlideCfg = {
@@ -29,9 +27,11 @@ export type SiteConfig = {
   rail: { enabled: boolean; speed: "slow" | "normal" | "fast"; title: string };
   shelves: { enabled: boolean; count: number };
   promos: { wide: boolean; pair: boolean };
+  /** SEO: Google Search Console "HTML tag" verification code and an optional custom home-page description. */
+  seo: { googleVerification: string; description: string };
 };
 
-export const DEFAULT_SLIDE_ORDER = ["rich-offers", "d1", "rich-gnss", "d2", "d3", "d4"];
+export const DEFAULT_SLIDE_ORDER = ["n1", "n2", "n3", "n4"];
 
 export const DEFAULT_CONFIG: SiteConfig = {
   announcement: { enabled: true, text: "ارسال به سراسر کشور · تحویل حضوری در اصفهان · ضمانت اصالت کالا" },
@@ -40,6 +40,7 @@ export const DEFAULT_CONFIG: SiteConfig = {
   rail: { enabled: true, speed: "slow", title: "قطار تخفیف‌های ویژه" },
   shelves: { enabled: true, count: 4 },
   promos: { wide: true, pair: true },
+  seo: { googleVerification: "", description: "" },
 };
 
 export const RAIL_SECONDS_PER_CARD = { slow: 9, normal: 6, fast: 3.5 } as const;
@@ -76,6 +77,7 @@ export function mergeConfig(raw: unknown): SiteConfig {
   const spot = r.spotlight ?? {};
   const shelves = r.shelves ?? {};
   const promos = r.promos ?? {};
+  const seo = r.seo ?? {};
   return {
     announcement: { enabled: ann.enabled !== false, text: text(ann.text, d.announcement.text, 160) },
     slides: slides.length ? slides : d.slides,
@@ -83,5 +85,9 @@ export function mergeConfig(raw: unknown): SiteConfig {
     rail: { enabled: rail.enabled !== false, speed: ["slow", "normal", "fast"].includes(rail.speed) ? rail.speed : "slow", title: text(rail.title, d.rail.title, 60) },
     shelves: { enabled: shelves.enabled !== false, count: Number.isInteger(shelves.count) ? Math.min(6, Math.max(0, shelves.count)) : d.shelves.count },
     promos: { wide: promos.wide !== false, pair: promos.pair !== false },
+    seo: {
+      googleVerification: typeof seo.googleVerification === "string" && /^[\w-]{10,100}$/.test(seo.googleVerification.trim()) ? seo.googleVerification.trim() : "",
+      description: typeof seo.description === "string" ? seo.description.trim().slice(0, 300) : "",
+    },
   };
 }

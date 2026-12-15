@@ -7,12 +7,45 @@ import type { ProductForCard } from "@/components/ProductCard";
 import { CATALOG_PRODUCTS } from "@/data/catalog";
 import { STORE_PHONE_DISPLAY, STORE_PHONE_TEL } from "@/lib/format";
 import { getSiteConfig } from "@/lib/site-config-server";
+import { getSiteUrl } from "@/lib/site-url";
+import type { Metadata } from "next";
+import { STORE_ADDRESS as ADDRESS } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata({ searchParams }: { searchParams: Promise<{ q?: string; cat?: string }> }): Promise<Metadata> {
+  const { q, cat } = await searchParams;
+  // Search / filter variants of the home page should not compete with the main page in Google.
+  return { alternates: { canonical: "/" }, ...(q || cat ? { robots: { index: false, follow: true } } : {}) };
+}
 
 export default async function HomePage({ searchParams }: { searchParams: Promise<{ q?: string; cat?: string }> }) {
   const { q, cat } = await searchParams;
   const config = await getSiteConfig();
+  const site = await getSiteUrl();
+  const jsonLd = [
+    {
+      "@context": "https://schema.org",
+      "@type": ["Store", "LocalBusiness"],
+      name: "نقشیران",
+      description: "فروشگاه تخصصی تجهیزات نقشه‌برداری",
+      url: site || undefined,
+      logo: site ? `${site}/images/nq/logo.webp` : undefined,
+      image: site ? `${site}/images/nq/og.jpg` : undefined,
+      telephone: "+989131147897",
+      address: { "@type": "PostalAddress", streetAddress: ADDRESS, addressLocality: "اصفهان", addressCountry: "IR" },
+      areaServed: "IR",
+      priceRange: "$$",
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      name: "نقشیران",
+      url: site || undefined,
+      inLanguage: "fa-IR",
+      potentialAction: site ? { "@type": "SearchAction", target: `${site}/?q={search_term_string}`, "query-input": "required name=search_term_string" } : undefined,
+    },
+  ];
   let items: ProductForCard[] = [];
   let databaseAvailable = true;
   let databaseIsEmpty = false;
@@ -61,6 +94,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
           </div>
         </div>
       )}
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       <ProductCatalog key={`${q ?? ""}|${cat ?? ""}`} products={items} initialQuery={(q ?? "").slice(0, 100)} initialCategory={(cat ?? "").slice(0, 60)} config={config} />
     </>
   );

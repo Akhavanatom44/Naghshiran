@@ -6,7 +6,8 @@ import { getDb } from "@/db";
 import { products } from "@/db/schema";
 import { CATALOG_PRODUCTS } from "@/data/catalog";
 import { presentProduct } from "@/lib/product-pricing";
-import { displayCode, faNum, STORE_PHONE_DISPLAY, STORE_PHONE_TEL } from "@/lib/format";
+import { displayCode, faNum, STORE_ADDRESS, STORE_PHONE_DISPLAY, STORE_PHONE_TEL } from "@/lib/format";
+import { photoVariant } from "@/lib/image-url";
 import ProductCard, { type ProductForCard } from "@/components/ProductCard";
 import AddToCartPanel from "@/components/AddToCartPanel";
 import ProductGallery from "@/components/ProductGallery";
@@ -33,11 +34,25 @@ async function load(code: number): Promise<{ product: ProductForCard; related: P
   }
 }
 
+const specsOf = (description: string) =>
+  description.replace(/^کد محصول:[^—]*—\s*/, "").split(/\s*\|\s*|\n+/).map((s) => s.trim()).filter(Boolean);
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const code = Number((await params).code);
   const data = Number.isSafeInteger(code) ? await load(code) : null;
-  if (!data) return { title: "محصول پیدا نشد | نقشیران" };
-  return { title: `${data.product.name} | نقشیران`, description: data.product.description.slice(0, 160) };
+  if (!data) return { title: "محصول پیدا نشد", robots: { index: false } };
+  const { product } = data;
+  const specs = specsOf(product.description).slice(0, 3).join("، ");
+  const price = product.price > 0 ? ` قیمت: ${faNum(product.price)} تومان.` : " برای استعلام قیمت تماس بگیرید.";
+  const description = `خرید ${product.name} از فروشگاه نقشیران. ${specs}.${price} ارسال به سراسر کشور و تحویل حضوری در اصفهان.`.slice(0, 300);
+  const image = photoVariant(product.imageUrl, "medium");
+  return {
+    title: `${product.name} | خرید از نقشیران`,
+    description,
+    alternates: { canonical: `/products/${product.code}` },
+    openGraph: { type: "website", locale: "fa_IR", siteName: "نقشیران", title: product.name, description, url: `/products/${product.code}`, images: [{ url: image, alt: product.name }] },
+    twitter: { card: "summary_large_image", title: product.name, description, images: [image] },
+  };
 }
 
 const TRUST: [string, string][] = [
@@ -56,11 +71,44 @@ export default async function ProductPage({ params }: Props) {
   const hasDiscount = !out && Boolean(product.discountPercent) && Boolean(product.originalPrice);
   const sku = displayCode(product.code);
   const extra = product.code < 200 ? [`/images/products/${sku}_side.jpg`, `/images/products/${sku}_box.jpg`] : [];
-  const specs = product.description.replace(/^کد محصول:[^—]*—\s*/, "").split(/\s*\|\s*|\n+/).map((s) => s.trim()).filter(Boolean);
-  const jsonLd = {
-    "@context": "https://schema.org", "@type": "Product", name: product.name, description: product.description, sku, category: product.category,
-    ...(onRequest ? {} : { offers: { "@type": "Offer", priceCurrency: "IRR", price: product.price * 10, availability: out ? "https://schema.org/OutOfStock" : "https://schema.org/InStock" } }),
-  };
+  const specs = specsOf(product.description);
+  const keySpecs = specs.slice(0, 4);
+  const until = new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10);
+  const jsonLd = [
+    {
+      "@context": "https://schema.org",
+      "@type": "Product",
+      name: product.name,
+      description: specs.join("، ") || product.name,
+      sku,
+      mpn: sku,
+      category: product.category,
+      image: [photoVariant(product.imageUrl, "medium"), ...extra],
+      brand: { "@type": "Brand", name: product.name.match(/\(([A-Za-z][\w\s.-]+)\)/)?.[1]?.trim() || "نقشیران" },
+      ...(onRequest
+        ? {}
+        : {
+            offers: {
+              "@type": "Offer",
+              url: `/products/${product.code}`,
+              priceCurrency: "IRR",
+              price: product.price * 10,
+              priceValidUntil: until,
+              availability: out ? "https://schema.org/OutOfStock" : "https://schema.org/InStock",
+              seller: { "@type": "Organization", name: "نقشیران" },
+            },
+          }),
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "فروشگاه", item: "/" },
+        { "@type": "ListItem", position: 2, name: product.category ?? "محصولات", item: `/?cat=${encodeURIComponent(product.category ?? "")}` },
+        { "@type": "ListItem", position: 3, name: product.name, item: `/products/${product.code}` },
+      ],
+    },
+  ];
 
   return (
     <main className="dk-page pdp-page">
@@ -69,11 +117,11 @@ export default async function ProductPage({ params }: Props) {
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
         <nav aria-label="مسیر" className="crumbs">
           <Link href="/">فروشگاه</Link><span>›</span>
-          <Link href={`/?q=${encodeURIComponent(product.category ?? "")}#shop`}>{product.category}</Link><span>›</span>
+          <Link href={`/?cat=${encodeURIComponent(product.category ?? "")}#shop`}>{product.category}</Link><span>›</span>
           <span className="cur">{product.name}</span>
         </nav>
 
-        <section className="pdp">
+        <section className="pdp3">
           <div className="pdp-media panel">
             {hasDiscount && <span className="pc-tag lg">{faNum(product.discountPercent!)}٪ تخفیف</span>}
             {out && <span className="pc-tag off lg">ناموجود</span>}
@@ -82,27 +130,13 @@ export default async function ProductPage({ params }: Props) {
           </div>
 
           <div className="pdp-info panel">
-            <div>
-              <p className="pdp-meta">{product.category} · کد کالا {sku}</p>
-              <h1>{product.name}</h1>
-            </div>
-            <div className="pdp-price">
-              {onRequest ? (
-                <p className="now">قیمت این کالا استعلامی است</p>
-              ) : (
-                <>
-                  {hasDiscount && <p className="old"><del>{faNum(product.originalPrice!)}</del><span className="save">{faNum(product.originalPrice! - product.price)} تومان سود شما</span></p>}
-                  <p className="now">{faNum(product.price)}<small>تومان</small></p>
-                </>
-              )}
-              <p className={`pdp-stock ${out ? "out" : product.stock <= 3 ? "low" : ""}`}>
-                <i />{out ? "ناموجود" : product.stock <= 3 ? `تنها ${faNum(product.stock)} عدد در انبار باقی مانده` : "موجود در انبار"}
-              </p>
-            </div>
-            {onRequest ? (
-              <a href={STORE_PHONE_TEL} className="pc-btn big">تماس برای استعلام قیمت: <span dir="ltr">{STORE_PHONE_DISPLAY}</span></a>
-            ) : (
-              <AddToCartPanel product={product} />
+            <p className="pdp-meta"><Link href={`/?cat=${encodeURIComponent(product.category ?? "")}#shop`}>{product.category}</Link> · کد کالا {sku}</p>
+            <h1>{product.name}</h1>
+            {keySpecs.length > 0 && (
+              <div>
+                <h2 className="pdp-h">ویژگی‌های کلیدی</h2>
+                <ul className="pdp-specs">{keySpecs.map((s) => <li key={s}>{s}</li>)}</ul>
+              </div>
             )}
             <ul className="pdp-trust">
               {TRUST.map(([path, text]) => (
@@ -113,9 +147,33 @@ export default async function ProductPage({ params }: Props) {
               ))}
             </ul>
           </div>
+
+          <aside className="pdp-buy panel" aria-label="خرید">
+            <p className="pdp-seller">فروشنده: <b>فروشگاه نقشیران</b> · اصفهان</p>
+            <div className="pdp-price">
+              {onRequest ? (
+                <p className="now">قیمت این کالا استعلامی است</p>
+              ) : (
+                <>
+                  {hasDiscount && <p className="old"><del>{faNum(product.originalPrice!)}</del><span className="save">{faNum(product.discountPercent!)}٪ تخفیف</span></p>}
+                  <p className="now">{faNum(product.price)}<small>تومان</small></p>
+                  {hasDiscount && <p className="pdp-saving">{faNum(product.originalPrice! - product.price)} تومان سود شما</p>}
+                </>
+              )}
+            </div>
+            <p className={`pdp-stock ${out ? "out" : product.stock <= 3 ? "low" : ""}`}>
+              <i />{out ? "ناموجود" : product.stock <= 3 ? `تنها ${faNum(product.stock)} عدد در انبار باقی مانده` : "موجود در انبار"}
+            </p>
+            {onRequest ? (
+              <a href={STORE_PHONE_TEL} className="pc-btn big">تماس برای استعلام قیمت: <span dir="ltr">{STORE_PHONE_DISPLAY}</span></a>
+            ) : (
+              <AddToCartPanel product={product} />
+            )}
+            <p className="pdp-addr">تحویل حضوری: {STORE_ADDRESS}</p>
+          </aside>
         </section>
 
-        <section className="panel">
+        <section className="panel" id="specs">
           <h2 className="nq-h" style={{ marginBottom: 12 }}>مشخصات و توضیحات</h2>
           {specs.length > 1 ? (
             <ul className="pdp-specs">{specs.map((s) => <li key={s}>{s}</li>)}</ul>

@@ -32,6 +32,7 @@ export default function LoginForm({
   const [error, setError] = useState("");
   const [errorCode, setErrorCode] = useState("");
   const [loading, setLoading] = useState(false);
+  const [showPass, setShowPass] = useState(false);
   const completing = useRef(false);
   const submitting = useRef(false);
 
@@ -148,222 +149,94 @@ export default function LoginForm({
     }
   }
 
+  const registering = mode === "register";
+  const eye = (
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      {showPass ? <><path d="M3 3l18 18" /><path d="M10.6 6.2A9.8 9.8 0 0 1 12 6c5 0 9 4.5 10 6-.5.8-1.7 2.2-3.4 3.4M6.4 6.9C4.1 8.3 2.7 10.4 2 12c1 1.5 5 6 10 6 1.3 0 2.5-.3 3.6-.7" /></> : <><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12z" /><circle cx="12" cy="12" r="3" /></>}
+    </svg>
+  );
+
   return (
     <AuthShell>
-      <div className="mb-5 inline-flex rounded-xl border border-[rgba(148,184,220,0.16)] bg-white/5 p-1">
-        <button
-          type="button"
-          onClick={() => changeMode("register")}
-          aria-pressed={mode === "register"}
-          className={`rounded-lg px-4 py-2.5 text-xs font-extrabold transition ${
-            mode === "register"
-              ? "bg-amber-400/15 text-amber-200"
-              : "text-[var(--muted)] hover:text-white"
-          }`}
-        >
-          ثبت‌نام
-        </button>
-        <button
-          type="button"
-          onClick={() => changeMode("login")}
-          aria-pressed={mode === "login"}
-          className={`rounded-lg px-4 py-2.5 text-xs font-extrabold transition ${
-            mode === "login"
-              ? "bg-amber-400/15 text-amber-200"
-              : "text-[var(--muted)] hover:text-white"
-          }`}
-        >
-          ورود
-        </button>
+      <div className="au-seg" data-mode={mode} role="group" aria-label="ورود یا ثبت‌نام">
+        <i aria-hidden="true" />
+        <button type="button" onClick={() => changeMode("login")} aria-pressed={!registering}>ورود</button>
+        <button type="button" onClick={() => changeMode("register")} aria-pressed={registering}>ثبت‌نام</button>
       </div>
 
-      <h1 className="text-2xl font-black text-white">
-        {mode === "register" ? "ساخت حساب نقشیران" : "ورود به حساب کاربری"}
-      </h1>
-      <p className="mt-2 text-sm leading-6 text-[var(--muted)]">
-        {mode === "register"
-          ? "برای افزودن محصول و پیگیری سفارش، شماره موبایل و اطلاعات حساب را وارد کنید."
+      <h1 className="au-title">{registering ? "ساخت حساب نقشیران" : "خوش برگشتید"}</h1>
+      <p className="au-sub">
+        {registering
+          ? "برای خرید و پیگیری سفارش، شماره موبایل و اطلاعات حساب را وارد کنید."
           : "با نام کاربری و رمز عبورتان وارد شوید تا سبد خرید و سفارش‌هایتان در دسترس باشد."}
       </p>
 
       {user && (
-        <button
-          type="button"
-          onClick={() => void finishLogin()}
-          className="btn-primary mt-5 w-full rounded-xl py-3"
-        >
+        <button type="button" onClick={() => void finishLogin()} className="au-submit" style={{ marginTop: 18 }}>
           ادامهٔ خرید
         </button>
       )}
-      <form
-        hidden={Boolean(user)}
-        onSubmit={onSubmit}
-        className="mt-6 space-y-4"
-      >
-        {mode === "register" && (
+      <form hidden={Boolean(user)} onSubmit={onSubmit} className="au-form-grid">
+        {registering && (
           <>
-            <div>
-              <label
-                htmlFor="register-phone"
-                className="mb-1.5 block text-xs font-bold text-[var(--muted)]"
-              >
-                شماره موبایل <span className="text-rose-300">*</span>
-              </label>
-              <div className="relative">
-                <PhoneIcon className="pointer-events-none absolute left-3.5 top-1/2 h-4.5 w-4.5 -translate-y-1/2 text-[var(--muted)]" />
-                <input
-                  id="register-phone"
-                  required
-                  type="tel"
-                  value={phone}
-                  onChange={(event) => setPhone(event.target.value)}
-                  className="input-field with-icon text-left"
-                  placeholder="09131147897"
-                  dir="ltr"
-                  inputMode="tel"
-                  autoComplete="tel"
-                />
+            <div className="au-field">
+              <label htmlFor="register-phone">شماره موبایل <b>*</b></label>
+              <div className="au-box">
+                <span className="au-ic"><PhoneIcon className="h-5 w-5" /></span>
+                <input id="register-phone" required type="tel" value={phone} onChange={(event) => setPhone(event.target.value)} placeholder="09131147897" dir="ltr" inputMode="tel" autoComplete="tel" />
               </div>
-              <p className="mt-1.5 text-[11px] leading-5 text-[var(--muted)]">
-                شماره برای هماهنگی و پیگیری سفارش در اختیار فروشگاه نقشیران قرار
-                می‌گیرد.
-              </p>
+              <small>شماره برای هماهنگی و پیگیری سفارش در اختیار فروشگاه نقشیران قرار می‌گیرد.</small>
             </div>
-            <div>
-              <label
-                htmlFor="register-name"
-                className="mb-1.5 block text-xs font-bold text-[var(--muted)]"
-              >
-                نام و نام خانوادگی{" "}
-                <span className="text-rose-300">*</span>
-              </label>
-              <div className="relative">
-                <UserIcon className="pointer-events-none absolute left-3.5 top-1/2 h-4.5 w-4.5 -translate-y-1/2 text-[var(--muted)]" />
-                <input
-                  id="register-name"
-                  required
-                  minLength={2}
-                  maxLength={128}
-                  value={fullName}
-                  onChange={(event) => setFullName(event.target.value)}
-                  className="input-field with-icon"
-                  placeholder="نام و نام خانوادگی گیرنده"
-                  autoComplete="name"
-                />
+            <div className="au-field">
+              <label htmlFor="register-name">نام و نام خانوادگی <b>*</b></label>
+              <div className="au-box">
+                <span className="au-ic"><UserIcon className="h-5 w-5" /></span>
+                <input id="register-name" required minLength={2} maxLength={128} value={fullName} onChange={(event) => setFullName(event.target.value)} placeholder="نام و نام خانوادگی گیرنده" autoComplete="name" />
               </div>
             </div>
           </>
         )}
 
-        <div>
-          <label
-            htmlFor="auth-username"
-            className="mb-1.5 block text-xs font-bold text-[var(--muted)]"
-          >
-            نام کاربری انگلیسی
-          </label>
-          <div className="relative">
-            <UserIcon className="pointer-events-none absolute left-3.5 top-1/2 h-4.5 w-4.5 -translate-y-1/2 text-[var(--muted)]" />
-            <input
-              id="auth-username"
-              required
-              minLength={mode === "register" ? 3 : 1}
-              maxLength={32}
-              value={username}
-              onChange={(event) => setUsername(event.target.value)}
-              className="input-field with-icon text-left"
-              placeholder="username"
-              dir="ltr"
-              autoComplete="username"
-              autoCapitalize="none"
-              spellCheck={false}
-            />
+        <div className="au-field">
+          <label htmlFor="auth-username">نام کاربری انگلیسی</label>
+          <div className="au-box">
+            <span className="au-ic"><UserIcon className="h-5 w-5" /></span>
+            <input id="auth-username" required minLength={registering ? 3 : 1} maxLength={32} value={username} onChange={(event) => setUsername(event.target.value)} placeholder="username" dir="ltr" autoComplete="username" autoCapitalize="none" spellCheck={false} />
           </div>
-          {mode === "register" && (
-            <p className="mt-1.5 text-[11px] text-[var(--muted)]">
-              فقط حروف انگلیسی، عدد و زیرخط؛ حداقل ۳ کاراکتر.
-            </p>
-          )}
+          {registering && <small>فقط حروف انگلیسی، عدد و زیرخط؛ حداقل ۳ کاراکتر.</small>}
         </div>
 
-        <div>
-          <label
-            htmlFor="auth-password"
-            className="mb-1.5 block text-xs font-bold text-[var(--muted)]"
-          >
-            رمز عبور
-          </label>
-          <div className="relative">
-            <LockIcon className="pointer-events-none absolute left-3.5 top-1/2 h-4.5 w-4.5 -translate-y-1/2 text-[var(--muted)]" />
-            <input
-              id="auth-password"
-              required
-              type="password"
-              minLength={mode === "register" ? 8 : 1}
-              maxLength={128}
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
-              className="input-field with-icon text-left"
-              placeholder={mode === "register" ? "حداقل ۸ کاراکتر" : "رمز عبور"}
-              dir="ltr"
-              autoComplete={
-                mode === "register" ? "new-password" : "current-password"
-              }
-            />
+        <div className="au-field">
+          <label htmlFor="auth-password">رمز عبور</label>
+          <div className="au-box">
+            <span className="au-ic"><LockIcon className="h-5 w-5" /></span>
+            <input id="auth-password" required type={showPass ? "text" : "password"} minLength={registering ? 8 : 1} maxLength={128} value={password} onChange={(event) => setPassword(event.target.value)} placeholder={registering ? "حداقل ۸ کاراکتر" : "رمز عبور"} dir="ltr" autoComplete={registering ? "new-password" : "current-password"} />
+            <button type="button" className="au-eye" onClick={() => setShowPass((v) => !v)} aria-label={showPass ? "پنهان کردن رمز" : "نمایش رمز"}>{eye}</button>
           </div>
         </div>
 
         {error && (
-          <div
-            className="rounded-xl border border-rose-400/40 bg-rose-500/10 px-3.5 py-2.5 text-sm leading-6 text-rose-300"
-            role="alert"
-          >
+          <div className="au-error" role="alert">
             {error}
             {errorCode === "PHONE_EXISTS" && (
-              <button
-                type="button"
-                onClick={() => changeMode("login")}
-                className="mr-2 font-black text-amber-200 underline underline-offset-4"
-              >
-                ورود به حساب
-              </button>
+              <button type="button" onClick={() => changeMode("login")}>ورود به حساب</button>
             )}
           </div>
         )}
 
-        <button
-          type="submit"
-          disabled={loading || !cartReady}
-          className="btn-primary w-full rounded-xl py-3.5 text-sm"
-        >
-          {loading
-            ? mode === "register"
-              ? "در حال ساخت حساب..."
-              : "در حال ورود..."
-            : mode === "register"
-              ? "ثبت‌نام و ادامه خرید"
-              : "ورود به حساب"}
+        <button type="submit" disabled={loading || !cartReady} className="au-submit">
+          {loading ? <span className="au-spin" aria-hidden="true" /> : null}
+          {loading ? (registering ? "در حال ساخت حساب..." : "در حال ورود...") : registering ? "ثبت‌نام و ادامه خرید" : "ورود به حساب"}
+          {!loading && <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6" /></svg>}
         </button>
       </form>
 
-      <p className="mt-5 flex items-start justify-center gap-1.5 text-center text-[11px] leading-5 text-[var(--muted)]">
-        <ShieldIcon className="mt-0.5 h-4 w-4 shrink-0 text-teal-300" />
-        رمز عبور به‌صورت رمزنگاری‌شده ذخیره می‌شود؛ شماره موبایل برای تماس
-        فروشگاه با شما ثبت می‌گردد.
-      </p>
+      <p className="au-note"><ShieldIcon className="h-4 w-4" />رمز عبور رمزنگاری‌شده ذخیره می‌شود؛ شماره موبایل برای تماس فروشگاه با شما ثبت می‌گردد.</p>
 
-      <div className="mt-6 border-t border-[rgba(148,184,220,0.14)] pt-5 text-center text-sm text-[var(--muted)]">
-        {mode === "register"
-          ? "قبلاً حساب ساخته‌اید؟"
-          : "برای نخستین خرید به حساب نیاز دارید؟"}{" "}
-        <button
-          type="button"
-          onClick={() => changeMode(mode === "register" ? "login" : "register")}
-          className="font-black text-amber-300 transition hover:text-amber-200"
-        >
-          {mode === "register" ? "وارد شوید" : "ثبت‌نام کنید"}
-        </button>
-      </div>
+      <p className="au-switch">
+        {registering ? "قبلاً حساب ساخته‌اید؟" : "برای نخستین خرید به حساب نیاز دارید؟"}{" "}
+        <button type="button" onClick={() => changeMode(registering ? "login" : "register")}>{registering ? "وارد شوید" : "ثبت‌نام کنید"}</button>
+      </p>
     </AuthShell>
   );
 }

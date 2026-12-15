@@ -75,6 +75,7 @@ export default function ProductCatalog({ products, initialQuery = "", initialCat
   return (
     <main className="dk-page">
       <div className="wrap stack">
+        <h1 className="sr-only">نقشیران؛ فروشگاه تخصصی تجهیزات نقشه‌برداری در اصفهان</h1>
         <div className="top-grid">
           <HeroSlider slides={config.slides} />
           {spotlight && <DealSpotlight product={spotlight} />}

@@ -14,10 +14,12 @@ import BackToTop from "@/components/BackToTop";
 import Analytics from "@/components/Analytics";
 import { CATALOG_PRODUCTS } from "@/data/catalog";
 import { getSiteConfig } from "@/lib/site-config-server";
+import { categoryRank } from "@/lib/category-order";
+import { getSiteUrl } from "@/lib/site-url";
 
 const NAV_CATEGORIES = Object.entries(
   CATALOG_PRODUCTS.reduce<Record<string, number>>((acc, p) => ({ ...acc, [p.category]: (acc[p.category] ?? 0) + 1 }), {}),
-).map(([name, count]) => ({ name, count }));
+).map(([name, count]) => ({ name, count })).sort((a, b) => categoryRank(a.name) - categoryRank(b.name));
 
 /* Self-hosted Vazirmatn (variable weight 100–900) — served from our own
    origin so mobile visitors never wait on a third-party font CDN. */
@@ -34,21 +36,33 @@ export const viewport: Viewport = {
   themeColor: "#0b1730",
 };
 
-const publicSiteUrl = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "");
 
-export const metadata: Metadata = {
-  ...(publicSiteUrl ? { metadataBase: new URL(publicSiteUrl) } : {}),
-  title: "نقشیران | فروشگاه تخصصی تجهیزات نقشه‌برداری",
-  description:
-    "خرید آنلاین تجهیزات نقشه‌برداری در اصفهان؛ پرداخت با فیش واریزی، تأیید سریع ادمین، ارسال با پیک یا تحویل حضوری. اصفهان، خیابان استانداری، نبش خیابان فرشادی — ۰۹۱۳۱۱۴۷۸۹۷",
-  icons: { icon: [{ url: "/favicon.ico", sizes: "any" }, { url: "/icon.svg", type: "image/svg+xml" }], shortcut: "/favicon.ico", apple: "/images/profile.png" },
-  openGraph: {
-    title: "نقشیران | فروشگاه تخصصی تجهیزات نقشه‌برداری",
-    description:
-      "تجهیزات حرفه‌ای نقشه‌برداری؛ خرید امن با فیش واریزی و پشتیبانی سریع. اصفهان، خیابان استانداری، نبش خیابان فرشادی.",
-    ...(publicSiteUrl ? { images: [`${publicSiteUrl}/images/nq/og.jpg`] } : {}),
-  },
-};
+const DESCRIPTION =
+  "فروشگاه تخصصی تجهیزات نقشه‌برداری در اصفهان: توتال استیشن، تئودولیت، ترازیاب، جی‌پی‌اس، خط‌تراز لیزری و متر لیزری با ضمانت اصالت کالا. خرید آنلاین، ارسال به سراسر کشور و تحویل حضوری.";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const [site, config] = await Promise.all([getSiteUrl(), getSiteConfig()]);
+  const description = config.seo.description || DESCRIPTION;
+  return {
+    ...(site ? { metadataBase: new URL(site) } : {}),
+    title: { default: "نقشیران | فروشگاه تخصصی تجهیزات نقشه‌برداری در اصفهان", template: "%s" },
+    description,
+    applicationName: "نقشیران",
+    keywords: ["تجهیزات نقشه‌برداری", "توتال استیشن", "تئودولیت", "ترازیاب", "جی‌پی‌اس نقشه‌برداری", "خط‌تراز لیزری", "متر لیزری", "فروشگاه نقشه‌برداری اصفهان", "نقشیران"],
+    robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 } },
+    ...(config.seo.googleVerification ? { verification: { google: config.seo.googleVerification } } : {}),
+    icons: { icon: [{ url: "/favicon.ico", sizes: "any" }, { url: "/icon.svg", type: "image/svg+xml" }], shortcut: "/favicon.ico", apple: "/images/profile.png" },
+    openGraph: {
+      type: "website",
+      locale: "fa_IR",
+      siteName: "نقشیران",
+      title: "نقشیران | فروشگاه تخصصی تجهیزات نقشه‌برداری",
+      description,
+      images: [{ url: "/images/nq/og.jpg", width: 1200, height: 630, alt: "نقشیران؛ تجهیزات تخصصی نقشه‌برداری" }],
+    },
+    twitter: { card: "summary_large_image", title: "نقشیران | تجهیزات نقشه‌برداری", description, images: ["/images/nq/og.jpg"] },
+  };
+}
 
 export const dynamic = "force-dynamic";
 

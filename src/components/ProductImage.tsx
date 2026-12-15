@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { CATALOG_PLACEHOLDER_IMAGE, catalogImageUrl } from "@/data/catalog";
+import { photoVariant, type PhotoVariant } from "@/lib/image-url";
 
 type ProductImageProps = {
   code: number;
@@ -11,6 +12,9 @@ type ProductImageProps = {
   loading?: "eager" | "lazy";
   width?: number;
   height?: number;
+  /** thumb = small file for lists, medium = product page, full = the uploaded original. */
+  variant?: PhotoVariant;
+  fetchPriority?: "high" | "low" | "auto";
 };
 
 /** Try the local catalog photo before its illustration when a saved URL is stale. */
@@ -22,6 +26,8 @@ export default function ProductImage({
   loading = "lazy",
   width = 640,
   height = 640,
+  variant = "thumb",
+  fetchPriority,
 }: ProductImageProps) {
   const catalogSource = catalogImageUrl(code);
   const illustration = `/images/catalog/${code}.svg`;
@@ -30,7 +36,7 @@ export default function ProductImage({
   // card. The final local placeholder also covers new DB products that do not
   // have a code-specific asset yet.
   const sources = [
-    ...new Set([requested, catalogSource, illustration, CATALOG_PLACEHOLDER_IMAGE]),
+    ...new Set([photoVariant(requested, variant), requested, catalogSource, illustration, CATALOG_PLACEHOLDER_IMAGE]),
   ];
   const [failedSources, setFailedSources] = useState<string[]>([]);
   const source =
@@ -43,6 +49,7 @@ export default function ProductImage({
       alt={`تصویر ${name}`}
       loading={loading}
       decoding="async"
+      fetchPriority={fetchPriority}
       width={width}
       height={height}
       onError={() => {
