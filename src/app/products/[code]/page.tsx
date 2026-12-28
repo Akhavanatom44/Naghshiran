@@ -75,7 +75,6 @@ export default async function ProductPage({ params }: Props) {
   const extra = product.code < 200 ? [`/images/products/${sku}_side.jpg`, `/images/products/${sku}_box.jpg`] : [];
   const specs = specsOf(product.description);
   const keySpecs = specs.slice(0, 4);
-  const until = new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10);
   const jsonLd = [
     {
       "@context": "https://schema.org",
@@ -95,7 +94,6 @@ export default async function ProductPage({ params }: Props) {
               url: `/products/${product.code}`,
               priceCurrency: "IRR",
               price: product.price * 10,
-              priceValidUntil: until,
               availability: out ? "https://schema.org/OutOfStock" : "https://schema.org/InStock",
               seller: { "@type": "Organization", name: "نقشیران" },
             },
