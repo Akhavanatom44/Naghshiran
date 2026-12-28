@@ -52,14 +52,14 @@ async function ensureInitialAdmin(database: D1Database) {
     .prepare("SELECT password_hash, is_admin FROM users WHERE username = ?")
     .bind(ADMIN_USERNAME)
     .first<{ password_hash: string; is_admin: number }>();
-  const passwordHash = await bcrypt.hash(password, 12);
-
   if (!existing) {
+    const passwordHash = await bcrypt.hash(password, 12);
     await database
       .prepare("INSERT INTO users (username, password_hash, full_name, is_admin, session_version) VALUES (?, ?, ?, 1, 1) ON CONFLICT(username) DO NOTHING")
       .bind(ADMIN_USERNAME, passwordHash, "مدیر فروشگاه")
       .run();
   } else if (existing.is_admin === 1 && existing.password_hash === LEGACY_ADMIN_PASSWORD_HASH) {
+    const passwordHash = await bcrypt.hash(password, 12);
     await database
       .prepare("UPDATE users SET password_hash = ?, session_version = session_version + 1 WHERE username = ? AND is_admin = 1 AND password_hash = ?")
       .bind(passwordHash, ADMIN_USERNAME, LEGACY_ADMIN_PASSWORD_HASH)
