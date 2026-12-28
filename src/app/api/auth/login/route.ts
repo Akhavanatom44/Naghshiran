@@ -8,6 +8,7 @@ import {
   ensureSessionSecret,
 } from "@/lib/auth";
 import { z } from "zod";
+import { ADMIN_USERNAME, LEGACY_ADMIN_PASSWORD_HASH } from "@/lib/admin-credentials";
 
 export const dynamic = "force-dynamic";
 
@@ -71,6 +72,17 @@ export async function POST(req: Request) {
     return Response.json(
       { error: "ورود موقتاً در دسترس نیست؛ کمی بعد دوباره تلاش کنید" },
       { status: 503 },
+    );
+  }
+
+  if (
+    user?.isAdmin &&
+    user.username === ADMIN_USERNAME &&
+    user.passwordHash === LEGACY_ADMIN_PASSWORD_HASH
+  ) {
+    return Response.json(
+      { error: "رمز پیش‌فرض مدیر غیرفعال شده است؛ مدیر باید ADMIN_INITIAL_PASSWORD را در Cloudflare تنظیم کند" },
+      { status: 401 },
     );
   }
 
