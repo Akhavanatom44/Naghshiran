@@ -5,11 +5,9 @@ import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { drizzle } from "drizzle-orm/d1";
 import * as schema from "./schema";
 import { CATALOG_PRODUCTS } from "@/data/catalog";
-import { ADMIN_USERNAME } from "@/lib/admin-credentials";
-
-/** bcrypt hash for the requested first-run manager password: 12341234. */
-const ADMIN_PASSWORD_HASH =
-  "$2b$10$YAu5piv4291T1BiYxAcNGOH/qeyPCL9DPLeYaGcB1jZNZUhjENh5S";
+import bcrypt from "bcryptjs";
+import { ADMIN_USERNAME, LEGACY_ADMIN_PASSWORD_HASH } from "@/lib/admin-credentials";
+import { runtimeEnv } from "@/lib/runtime-env";
 
 /**
  * Cloudflare D1 database access for OpenNext.
@@ -34,6 +32,40 @@ const NOW_MS = "(CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER))";
 /** Bump when built-in catalog metadata needs a one-time D1 refresh. */
 const CATALOG_DATA_VERSION = "nq-inventory-v1";
 const CATALOG_VERSION_KEY = "catalog_data_version";
+
+/**
+ * Provision the reserved manager account only from a Cloudflare secret.
+ * Existing installations using the old public password are rotated once the
+ * secret is configured; no default manager password is embedded in the app.
+ */
+async function ensureInitialAdmin(database: D1Database) {
+  const password = runtimeEnv("ADMIN_INITIAL_PASSWORD");
+  if (!password) return;
+
+  const bytes = new TextEncoder().encode(password).length;
+  if (bytes < 12 || bytes > 72) {
+    console.warn("[admin] ADMIN_INITIAL_PASSWORD must be 12–72 UTF-8 bytes; bootstrap skipped.");
+    return;
+  }
+
+  const existing = await database
+    .prepare("SELECT password_hash, is_admin FROM users WHERE username = ?")
+    .bind(ADMIN_USERNAME)
+    .first<{ password_hash: string; is_admin: number }>();
+  const passwordHash = await bcrypt.hash(password, 12);
+
+  if (!existing) {
+    await database
+      .prepare("INSERT INTO users (username, password_hash, full_name, is_admin, session_version) VALUES (?, ?, ?, 1, 1) ON CONFLICT(username) DO NOTHING")
+      .bind(ADMIN_USERNAME, passwordHash, "مدیر فروشگاه")
+      .run();
+  } else if (existing.is_admin === 1 && existing.password_hash === LEGACY_ADMIN_PASSWORD_HASH) {
+    await database
+      .prepare("UPDATE users SET password_hash = ?, session_version = session_version + 1 WHERE username = ? AND is_admin = 1 AND password_hash = ?")
+      .bind(passwordHash, ADMIN_USERNAME, LEGACY_ADMIN_PASSWORD_HASH)
+      .run();
+  }
+}
 
 const SCHEMA_STATEMENTS: string[] = [
   `CREATE TABLE IF NOT EXISTS users (id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, username TEXT NOT NULL, password_hash TEXT NOT NULL, full_name TEXT, phone TEXT, is_admin INTEGER DEFAULT 0 NOT NULL, created_at INTEGER DEFAULT ${NOW_MS} NOT NULL)`,
@@ -170,13 +202,9 @@ async function ensureSchema(database: D1Database) {
   );
   await ensureOptionalColumns(database);
 
-  // Never promote an existing customer account merely because of its username.
-  await database
-    .prepare(
-      "INSERT INTO users (username, password_hash, full_name, phone, is_admin, session_version) VALUES (?, ?, ?, ?, 1, 1) ON CONFLICT(username) DO NOTHING",
-    )
-    .bind(ADMIN_USERNAME, ADMIN_PASSWORD_HASH, "مدیر فروشگاه", "09131147897")
-    .run();
+  // Never promote a customer account merely because of its username.
+  // A fresh manager is created only when ADMIN_INITIAL_PASSWORD is configured.
+  await ensureInitialAdmin(database);
   // Invalidate manager sessions issued while the old public login exposed credentials.
   await database
     .prepare(
