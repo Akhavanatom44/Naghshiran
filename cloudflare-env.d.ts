@@ -47,6 +47,7 @@ declare global {
     /** D1 binding for the naghshiran database (see wrangler.jsonc). */
     DB: D1Database;
     SESSION_SECRET?: string;
+    ADMIN_INITIAL_PASSWORD?: string;
     TELEGRAM_BOT_TOKEN?: string;
     TELEGRAM_ADMIN_CHAT_IDS?: string;
     NEXT_PUBLIC_SITE_URL?: string;
