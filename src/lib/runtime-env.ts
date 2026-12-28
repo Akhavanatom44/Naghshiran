@@ -1,7 +1,11 @@
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 
 export function runtimeEnv(
-  name: "SESSION_SECRET" | "TELEGRAM_BOT_TOKEN" | "TELEGRAM_ADMIN_CHAT_IDS",
+  name:
+    | "SESSION_SECRET"
+    | "ADMIN_INITIAL_PASSWORD"
+    | "TELEGRAM_BOT_TOKEN"
+    | "TELEGRAM_ADMIN_CHAT_IDS",
 ) {
   try {
     const value = getCloudflareContext().env[name];
