@@ -102,7 +102,7 @@ body { background: var(--bg) var(--paper); color: var(--ink); transition: backgr
 .tb a { color: #fff; font-weight: 800; display: inline-flex; gap: 6px; align-items: center; }
 .tb-live { display: inline-flex; align-items: center; gap: 8px; }
 .dk-pulse { width: 9px; height: 9px; border-radius: 50%; background: var(--brand); animation: nq-blink 1.8s ease-in-out infinite; display: inline-block; }
-.hd { position: sticky; top: 0; z-index: 50; background: var(--surface); -webkit- box-shadow: 0 1px 0 var(--border), 0 8px 14px -12px rgba(11, 23, 48, .6); }
+.hd { position: sticky; top: 0; z-index: 50; background: var(--surface); box-shadow: 0 1px 0 var(--border), 0 8px 14px -12px rgba(11, 23, 48, .6); }
 .hd-main { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding-block: 8px; }
 .hd-brand { display: flex; align-items: center; gap: 10px; flex: none; }
 .hd-brand b { display: block; font-size: 1.15rem; font-weight: 900; line-height: 1.15; color: var(--ink); }
