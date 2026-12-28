@@ -6,8 +6,8 @@ export type BuiltinSlide = { label: string; kind: SlideKind; d: string; m: strin
 
 /** Slides that ship with the site. Ids are stable; the manager can reorder or switch them off. */
 export const BUILTIN_SLIDES: Record<string, BuiltinSlide> = {
-  n1: { label: "بنر ۱: تجهیزات تخصصی نقشه‌برداری (توتال استیشن و کارگاه)", kind: "img", d: "hero-n1", m: "hero-n1-m", alt: "نقشیران؛ تجهیزات تخصصی نقشه‌برداری، دقت، کیفیت و اطمینان در هر پروژه", href: "#shop" },
-  n2: { label: "بنر ۲: تجهیزات مهندسی نقشه‌برداری (غروب)", kind: "img", d: "hero-n2", m: "hero-n2-m", alt: "نقشیران؛ تجهیزات مهندسی نقشه‌برداری، ضمانت اصالت کالا، ارسال به سراسر کشور", href: "#categories" },
+  n1: { label: "بنر ۱: تجهیزات تخصصی نقشه‌برداری (توتال استیشن و کارگاه)", kind: "img", d: "/images/nq/hero-generated-1.webp", m: "hero-n1-m", alt: "نقشیران؛ تجهیزات تخصصی نقشه‌برداری، دقت، کیفیت و اطمینان در هر پروژه", href: "#shop" },
+  n2: { label: "بنر ۲: تجهیزات مهندسی نقشه‌برداری (غروب)", kind: "img", d: "/images/nq/hero-generated-2.webp", m: "hero-n2-m", alt: "نقشیران؛ تجهیزات مهندسی نقشه‌برداری، ضمانت اصالت کالا، ارسال به سراسر کشور", href: "#categories" },
   n3: { label: "بنر ۳: کیفیت بالا، قیمت مناسب، پشتیبانی حرفه‌ای", kind: "img", d: "hero-n3", m: "hero-n3-m", alt: "نقشیران؛ کیفیت بالا، قیمت مناسب، پشتیبانی حرفه‌ای و تحویل حضوری در اصفهان", href: "#shop" },
   n4: { label: "بنر ۴: توتال استیشن و برج میلاد", kind: "img", d: "hero-n4", m: "hero-n4-m", alt: "نقشیران؛ تجهیزات مهندسی نقشه‌برداری، مشاوره تخصصی و ارسال سریع", href: "#special-offers" },
 };
