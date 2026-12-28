@@ -59,6 +59,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     ...(site ? { metadataBase: new URL(site) } : {}),
     title: { default: "نقشیران | فروشگاه تخصصی تجهیزات نقشه‌برداری در اصفهان", template: "%s" },
+    alternates: { canonical: "/" },
     description,
     applicationName: "نقشیران",
     keywords: ["تجهیزات نقشه‌برداری", "توتال استیشن", "تئودولیت", "ترازیاب", "جی‌پی‌اس نقشه‌برداری", "خط‌تراز لیزری", "متر لیزری", "فروشگاه نقشه‌برداری اصفهان", "نقشیران"],
