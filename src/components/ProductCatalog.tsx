@@ -51,7 +51,7 @@ export default function ProductCatalog({ products, initialQuery = "", initialCat
     if (sortOrder === "price-descending") return matches.sort((a, b) => b.price - a.price);
     if (sortOrder === "discount") return matches.sort((a, b) => (b.discountPercent ?? 0) - (a.discountPercent ?? 0));
     // Default order: main instruments first, then accessories; available items before sold-out ones.
-    return matches.sort((a, b) => categoryRank(a.category) - categoryRank(b.category) || Number(b.stock > 0) - Number(a.stock > 0) || a.code - b.code);
+    return matches.sort((a, b) => categoryRank(a.category ?? "") - categoryRank(b.category ?? "") || Number(b.stock > 0) - Number(a.stock > 0) || a.code - b.code);
   }, [products, query, activeCategory, sortOrder, inStock]);
 
   // Show the grid in pages of 24 (resets whenever a filter changes) so the DOM and image requests stay small.
