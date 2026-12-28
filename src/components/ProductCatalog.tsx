@@ -7,8 +7,8 @@ import OffersRail from "@/components/OffersRail";
 import HeroSlider from "@/components/HeroSlider";
 import DealSpotlight from "@/components/DealSpotlight";
 import MyShelves from "@/components/MyShelves";
-import ProductImage from "@/components/ProductImage";
-import { ALL_CATEGORIES as ALL } from "@/lib/category-art";
+
+import { ALL_CATEGORIES as ALL, categoryArt } from "@/lib/category-art";
 import { faNum, STORE_PHONE_DISPLAY, STORE_PHONE_TEL } from "@/lib/format";
 import { normalizeSearch } from "@/lib/search";
 import { categoryRank, sortCategories } from "@/lib/category-order";
@@ -97,15 +97,11 @@ export default function ProductCatalog({ products, initialQuery = "", initialCat
           <div className="st"><h2 id="cats-title">دسته‌بندی تجهیزات</h2></div>
           <div className="cc-row">
             {[ALL, ...categories].map((c) => {
-              const rep = c === ALL ? undefined : repOf(c);
               return (
                 <button key={c} type="button" onClick={() => pickCategory(c)} className={`cc ${activeCategory === c ? "is-active" : ""}`}>
                   <i className={c === ALL ? "all" : ""}>
-                    {rep ? (
-                      <ProductImage code={rep.code} name={c} imageUrl={rep.imageUrl} width={120} height={120} className="cc-im" />
-                    ) : (
-                      <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" /></svg>
-                    )}
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={`${IMG}${categoryArt(c)}.webp`} alt="" width={120} height={120} loading="lazy" decoding="async" className="cc-im" />
                   </i>
                   <span>{c}</span>
                 </button>
