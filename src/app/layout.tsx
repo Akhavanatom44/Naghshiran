@@ -136,7 +136,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
           <CartProvider>
             <Navbar categories={navCategories} announcement={siteConfig.announcement} />
             <div className="min-h-[70vh]">{children}</div>
-            <Footer categories={navCategories} />
+            <Footer />
             <MobileNav />
             <CartSummaryBar />
             <BackToTop />
