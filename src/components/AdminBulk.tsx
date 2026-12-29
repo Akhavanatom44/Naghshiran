@@ -61,8 +61,21 @@ export default function AdminBulk() {
       setLoaded(true);
     }
   }, []);
-  // eslint-disable-next-line react-hooks/set-state-in-effect -- Initial admin data is fetched asynchronously from the authenticated API.
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => {
+    let live = true;
+    fetch("/api/admin/products", { cache: "no-store" })
+      .then(async (res) => {
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error ?? "دریافت محصولات ممکن نشد");
+        return data.products as Row[];
+      })
+      .then((products) => { if (live) setRows(products); })
+      .catch((e) => {
+        if (live) setMsg({ text: e instanceof Error ? e.message : "ارتباط برقرار نشد", bad: true });
+      })
+      .finally(() => { if (live) setLoaded(true); });
+    return () => { live = false; };
+  }, []);
 
   const categories = useMemo(() => [...new Set(rows.map((r) => r.category).filter(Boolean))], [rows]);
   const filtered = useMemo(() => {
