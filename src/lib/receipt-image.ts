@@ -57,3 +57,34 @@ export async function compressReceipt(file: File, targetChars = TARGET_CHARS): P
   }
   throw new Error("too-large");
 }
+
+
+/** Create WebP image variants for product uploads: a compact list thumbnail and a larger product-page image. */
+export async function compressProductImageVariants(file: File): Promise<{ small: string; large: string }> {
+  const image = await loadImage(file);
+  if (!image.naturalWidth || !image.naturalHeight) throw new Error("decode");
+
+  const encode = (maxSides: number[], maxChars: number, qualities: number[]) => {
+    for (const maxSide of maxSides) {
+      const scale = Math.min(1, maxSide / Math.max(image.naturalWidth, image.naturalHeight));
+      const width = Math.max(1, Math.round(image.naturalWidth * scale));
+      const height = Math.max(1, Math.round(image.naturalHeight * scale));
+      const canvas = document.createElement("canvas");
+      canvas.width = width;
+      canvas.height = height;
+      const context = canvas.getContext("2d");
+      if (!context) throw new Error("canvas");
+      context.drawImage(image, 0, 0, width, height);
+      for (const quality of qualities) {
+        const dataUrl = canvas.toDataURL("image/webp", quality);
+        if (!dataUrl.startsWith("data:image/webp;base64,")) throw new Error("webp-unsupported");
+        if (dataUrl.length <= maxChars) return dataUrl;
+      }
+    }
+    throw new Error("too-large");
+  };
+
+  const large = encode([1600, 1400, 1200, 1000, 800], 360_000, [0.82, 0.72, 0.62, 0.52]);
+  const small = encode([480, 400, 320], 90_000, [0.82, 0.72, 0.62]);
+  return { small, large };
+}

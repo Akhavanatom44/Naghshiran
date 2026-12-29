@@ -56,7 +56,7 @@ export const checkoutSchema = z
   })
   .refine(
     (data) => data.deliveryMethod !== "ship" || (data.address?.length ?? 0) >= 5,
-    "آدرس دقیق را وارد کنید",
+    "نشانی کامل محل تحویل را وارد کنید",
   )
   .refine(
     (data) => data.deliveryMethod !== "ship" || /^\d{10}$/.test(data.postalCode ?? ""),

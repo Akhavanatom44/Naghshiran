@@ -22,8 +22,8 @@ export const productSchema = z.object({
       }
     }, "عکس را بارگذاری کنید یا نشانی معتبر HTTPS وارد کنید"),
 });
-export const productUpdateSchema = productSchema.extend({
+export const productUpdateSchema = productSchema.omit({ code: true }).extend({
   id: z.number().int().positive(),
   expectedUpdatedAt: z.string().datetime(),
   expectedStock: z.number().int().nonnegative(),
-});
+}).strict();

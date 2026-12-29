@@ -106,7 +106,7 @@ export default function CheckoutPage() {
       return;
     }
     if (deliveryMethod === "ship" && address.trim().length < 5) {
-      setError("برای ارسال با پیک، آدرس دقیق را وارد کنید");
+      setError("برای ارسال سفارش، نشانی کامل و کدپستی را وارد کنید");
       return;
     }
     const normalizedPostalCode = postalCode.replace(/[۰-۹]/g, (d) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d))).replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d))).replace(/[\s-]/g, "");
@@ -228,10 +228,10 @@ export default function CheckoutPage() {
                   <TruckIcon
                     className={`h-5 w-5 ${deliveryMethod === "ship" ? "text-amber-400" : "text-[var(--muted)]"}`}
                   />
-                  ارسال با پیک (با پیش‌پرداخت)
+                  ارسال به سراسر کشور
                 </span>
                 <span className="mt-1.5 block text-xs leading-5 text-[var(--muted)]">
-                  پس از واریز و تأیید فیش، فروشنده برای هماهنگی تماس می‌گیرد
+                  روش ارسال، هزینه و زمان تقریبی تحویل پیش از تأیید نهایی سفارش با شما هماهنگ می‌شود
                 </span>
               </button>
               <button

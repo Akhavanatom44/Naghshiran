@@ -129,7 +129,7 @@ export async function POST(req: Request) {
       (!data.address || data.address.trim().length < 5)
     ) {
       return Response.json(
-        { error: "برای ارسال با پیک، آدرس دقیق را وارد کنید" },
+        { error: "برای ارسال سفارش، نشانی کامل محل تحویل را وارد کنید" },
         { status: 400 },
       );
     }
