@@ -86,7 +86,8 @@ export default function AdminApiKeys() {
         <p className="text-xs font-bold text-[var(--brand-ink)]">اتصال نرم‌افزارها و اتوماسیون‌ها</p>
         <h2 className="mt-2 text-2xl font-black">مدیریت کلیدهای API</h2>
         <p className="mt-2 text-sm leading-7 text-[var(--muted)]">
-          کلیدها دسترسی مدیریتی کامل به APIهای مدیریت فروشگاه دارند. آن‌ها را فقط در سرور خود نگه دارید؛ داخل مرورگر عمومی، اپلیکیشن موبایل یا مخزن GitHub قرار ندهید.
+          کلیدها دسترسی مدیریتی کامل به APIهای مدیریت فروشگاه دارند.
+          <a href="https://github.com/Akhavanatom44/Naghshiran/blob/main/docs/ADMIN_API_FA.md" target="_blank" rel="noreferrer" className="mt-2 inline-flex text-sm font-bold underline underline-offset-4">مطالعه و کپی مستندات کامل API برای LLMها</a> آن‌ها را فقط در سرور خود نگه دارید؛ داخل مرورگر عمومی، اپلیکیشن موبایل یا مخزن GitHub قرار ندهید.
         </p>
         <form onSubmit={create} className="mt-6 grid gap-3 rounded-2xl border border-[var(--border)] p-4 sm:grid-cols-[1fr_180px_auto] sm:items-end">
           <label className="block text-sm font-bold">نام اتصال
