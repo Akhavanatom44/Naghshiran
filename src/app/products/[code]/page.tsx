@@ -96,7 +96,6 @@ export default async function ProductPage({ params }: Props) {
       name: product.name,
       description: specs.join("، ") || product.name,
       sku,
-      mpn: sku,
       category: product.category,
       image: [productImage(photoVariant(product.imageUrl, "medium")), ...extra.map(productImage)],
       url: productUrl,
