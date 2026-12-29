@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useMemo, useState } from "react";
 import ProductCard, { type ProductForCard } from "@/components/ProductCard";
 import OffersCarousel from "@/components/OffersCarousel";
@@ -47,11 +48,9 @@ export default function ProductCatalog({ products, initialQuery = "", initialCat
     if (sortOrder === "price-ascending") return matches.sort((a, b) => a.price - b.price);
     if (sortOrder === "price-descending") return matches.sort((a, b) => b.price - a.price);
     if (sortOrder === "discount") return matches.sort((a, b) => (b.discountPercent ?? 0) - (a.discountPercent ?? 0));
-    // Default order: main instruments first, then accessories; available items before sold-out ones.
     return matches.sort((a, b) => categoryRank(a.category ?? "") - categoryRank(b.category ?? "") || Number(b.stock > 0) - Number(a.stock > 0) || a.code - b.code);
   }, [products, query, activeCategory, sortOrder, inStock]);
 
-  // Render only 20 products initially; reveal the next 20 on demand to keep the first viewport light.
   const sig = `${query}|${activeCategory}|${sortOrder}|${inStock}`;
   const limit = more.sig === sig ? more.n : 20;
   const pageItems = visibleProducts.slice(0, limit);
@@ -75,7 +74,10 @@ export default function ProductCatalog({ products, initialQuery = "", initialCat
   return (
     <main className="dk-page">
       <div className="wrap stack">
-        <h1 className="sr-only">نقشیران؛ فروشگاه تخصصی تجهیزات نقشه‌برداری در اصفهان</h1>
+        <header className="mx-auto w-full max-w-7xl rounded-2xl border border-[var(--line)] px-4 py-3 sm:px-6">
+          <h1 className="text-base font-black leading-8 text-[var(--ink)] sm:text-lg">نقشیران؛ فروشگاه تخصصی تجهیزات نقشه‌برداری در اصفهان</h1>
+          <p className="mt-1 text-xs leading-6 text-[var(--muted)] sm:text-sm">خرید توتال استیشن، تئودولیت، ترازیاب، GPS و GNSS، متر لیزری و لوازم نقشه‌برداری؛ مشاهده مشخصات و موجودی کالا و دریافت مشاوره پیش از خرید.</p>
+        </header>
         <div className="top-grid">
           <HeroSlider slides={config.slides} />
           {spotlight && <DealSpotlight product={spotlight} />}
@@ -103,22 +105,27 @@ export default function ProductCatalog({ products, initialQuery = "", initialCat
           ))}
         </section>
 
-
         <section id="categories" aria-labelledby="cats-title" className="panel scroll-mt-36">
           <div className="st"><h2 id="cats-title">دسته‌بندی تجهیزات</h2></div>
           <div className="cc-row">
-            {[ALL, ...categories].map((c) => (
-              <button key={c} type="button" onClick={() => pickCategory(c)} className={`cc ${activeCategory === c ? "is-active" : ""}`}>
-                <i className={c === ALL ? "all" : ""}>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={`${IMG}${categoryArt(c)}.webp`} alt="" width={120} height={120} loading="lazy" decoding="async" className="cc-im" />
-                </i>
-                <span>{c}</span>
-              </button>
-            ))}
+            {[ALL, ...categories].map((c) => {
+              const tile = (
+                <>
+                  <i className={c === ALL ? "all" : ""}>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={`${IMG}${categoryArt(c)}.webp`} alt="" width={120} height={120} loading="lazy" decoding="async" className="cc-im" />
+                  </i>
+                  <span>{c}</span>
+                </>
+              );
+              return c === ALL ? (
+                <button key={c} type="button" onClick={() => pickCategory(c)} className={`cc ${activeCategory === c ? "is-active" : ""}`}>{tile}</button>
+              ) : (
+                <Link key={c} href={`/category/${encodeURIComponent(c)}`} className="cc" aria-label={`مشاهده همه ${c}`}>{tile}</Link>
+              );
+            })}
           </div>
         </section>
-
 
         {config.promos.wide && <a href="#shop" className="promo promo-wide" aria-label="نقشیران؛ فروشگاه تجهیزات نقشه‌برداری">
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -217,7 +224,6 @@ export default function ProductCatalog({ products, initialQuery = "", initialCat
           </div>
         </section>
 
-        {/* Personal browsing history belongs after all store content, just before the footer. */}
         <MyShelves products={products} showFavorites={false} showRecent />
       </div>
     </main>
