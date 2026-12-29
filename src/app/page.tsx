@@ -33,7 +33,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
       logo: `${site}/images/nq/logo.webp`,
       image: `${site}/images/nq/og.jpg`,
       telephone: "+989131147897",
-      address: { "@type": "PostalAddress", streetAddress: ADDRESS, addressLocality: "اصفهان", addressRegion: "اصفهان", addressCountry: "IR" },
+      address: { "@type": "PostalAddress", streetAddress: ADDRESS.replace(/^اصفهان[،,]\s*/, ""), addressLocality: "اصفهان", addressRegion: "اصفهان", addressCountry: "IR" },
       areaServed: { "@type": "Country", name: "Iran" },
       sameAs: ["https://neshan.org/maps/places/2f8ec7a8219f1a8d776216c6d7b05004"],
       priceRange: "$$",
