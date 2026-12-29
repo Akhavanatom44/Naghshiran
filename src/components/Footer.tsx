@@ -12,6 +12,8 @@ const quick: [string, string][] = [
   ["/contact", "تماس با ما"],
   ["/shipping-and-warranty", "ارسال و ضمانت"],
   ["/faq", "پرسش‌های متداول"],
+  ["/terms", "قوانین و شرایط"],
+  ["/privacy", "حریم خصوصی"],
 ];
 
 export default function Footer() {
