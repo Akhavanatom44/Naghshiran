@@ -159,7 +159,8 @@ test("catalog product codes are unique, sorted and match the current NQ records"
 });
 
 test("NQ-001..NQ-008 keep their serial details, stock and product gallery", () => {
-  const nq = CATALOG_PRODUCTS.filter((item) => /^NQ-00[1-8]$/.test(item.sku));
+  const rawCatalog = JSON.parse(readFileSync("src/data/catalog.json", "utf8"));
+  const nq = rawCatalog.filter((item: { sku: string }) => /^NQ-00[1-8]$/.test(item.sku));
   assert.equal(nq.length, 8);
   for (const [index, item] of nq.entries()) {
     const sku = `NQ-00${index + 1}`;
@@ -167,7 +168,7 @@ test("NQ-001..NQ-008 keep their serial details, stock and product gallery", () =
     assert.equal(item.code, index + 1);
     assert.equal(item.stock, 1, `${sku} must be a single unit`);
     assert.ok(item.description.includes("شماره سریال"), `${sku} must disclose serial field status`);
-    for (const imagePath of Object.values(item.images ?? {})) {
+    for (const imagePath of Object.values(item.images ?? {}) as string[]) {
       assert.ok(imagePath, `Missing gallery image for ${sku}`);
       assert.ok(existsSync(`public${imagePath}`), `Missing ${imagePath}`);
     }
@@ -221,7 +222,7 @@ test("pending guest click is tab scoped, expires and tolerates blocked storage",
   assert.equal(pendingProductCode(), null);
 });
 
-test("catalog introduction remains first even without offers or products", () => {
+test("visible homepage introduction and H1 precede the product catalog", () => {
   const markup = renderToStaticMarkup(
     createElement(ProductCatalog, { products: [] }),
   );
@@ -231,8 +232,8 @@ test("catalog introduction remains first even without offers or products", () =>
   assert.ok(!markup.includes('id="special-offers"'));
   assert.equal((markup.match(/<h1\b/g) ?? []).length, 1);
   assert.ok(markup.includes('id="products-title"'));
-  assert.ok(markup.includes("فروشگاه تخصصی تجهیزات نقشه‌برداری نقشیران"));
-  assert.ok(markup.includes("کلیه محصولات"));
+  assert.ok(markup.includes("نقشیران؛ فروشگاه تخصصی تجهیزات نقشه‌برداری در اصفهان"));
+  assert.ok(markup.includes("همه محصولات"));
 });
 
 test("missing image URL starts with the optimized catalog photo", () => {
