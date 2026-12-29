@@ -21,6 +21,7 @@ export default function AdminUsers() {
       setError(e instanceof Error ? e.message : "ارتباط برقرار نشد");
     }
   }, []);
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- Initial admin data is fetched asynchronously from the authenticated API.
   useEffect(() => { void load(); }, [load]);
 
   const shown = useMemo(() => {
