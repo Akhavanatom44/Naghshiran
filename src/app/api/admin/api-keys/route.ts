@@ -26,7 +26,7 @@ function makeToken() {
 /** API keys can only be listed/created/revoked from a signed-in browser session, never from another API key. */
 export async function GET() {
   try {
-    const admin = await getManagerUser();
+    const admin = await getManagerUser({ allowApiToken: false });
     if (!admin) return noStore({ error: "برای مدیریت کلیدها با نشست مدیر وارد شوید" }, 403);
     const db = await getDb();
     const keys = await db.select({
@@ -47,7 +47,7 @@ export async function GET() {
 
 export async function POST(request: Request) {
   try {
-    const admin = await getManagerUser();
+    const admin = await getManagerUser({ allowApiToken: false });
     if (!admin) return noStore({ error: "برای ساخت کلید جدید با نشست مدیر وارد شوید" }, 403);
     const parsed = createSchema.safeParse(await request.json().catch(() => null));
     if (!parsed.success) return noStore({ error: "عنوان یا مدت اعتبار کلید نامعتبر است" }, 400);
@@ -75,7 +75,7 @@ export async function POST(request: Request) {
 
 export async function DELETE(request: Request) {
   try {
-    const admin = await getManagerUser();
+    const admin = await getManagerUser({ allowApiToken: false });
     if (!admin) return noStore({ error: "برای لغو کلید با نشست مدیر وارد شوید" }, 403);
     const body = z.object({ id: z.number().int().positive() }).safeParse(await request.json().catch(() => null));
     if (!body.success) return noStore({ error: "شناسه کلید نامعتبر است" }, 400);
