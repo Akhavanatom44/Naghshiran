@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 import { and, asc, eq, gt } from "drizzle-orm";
 import { getDb } from "@/db";
 import { products } from "@/db/schema";
-import { CATALOG_PRODUCTS } from "@/data/catalog";
+import { CATALOG_PRODUCTS, CATALOG_GALLERY_IMAGES } from "@/data/catalog";
 import { presentProduct } from "@/lib/product-pricing";
 import { displayCode, faNum, STORE_ADDRESS, STORE_PHONE_DISPLAY, STORE_PHONE_TEL } from "@/lib/format";
 import { photoVariant } from "@/lib/image-url";
@@ -82,7 +82,9 @@ export default async function ProductPage({ params }: Props) {
   const out = product.stock <= 0;
   const hasDiscount = !out && Boolean(product.discountPercent) && Boolean(product.originalPrice);
   const sku = displayCode(product.code);
-  const extra = product.code < 200 ? [`/images/products/${sku}_side.jpg`, `/images/products/${sku}_box.jpg`] : [];
+  // Only render gallery photos explicitly listed in the product catalog.
+  // Some recent inventory entries have a main photo only.
+  const extra = CATALOG_GALLERY_IMAGES[product.code] ?? [];
   const specs = specsOf(product.description);
   const keySpecs = specs.slice(0, 4);
   const site = await getSiteUrl();
