@@ -31,7 +31,12 @@ export function presentProduct<
     imageUrl: string;
     discountPercent?: number | null;
   },
->(product: T) {
+>(product: T): Omit<T, "price" | "imageUrl" | "discountPercent"> & {
+  imageUrl: string;
+  price: number;
+  discountPercent: number;
+  originalPrice: number | undefined;
+} {
   const discountPercent = effectiveDiscount(product.code, product.discountPercent);
   // Replace old seeded schematic URLs, but preserve custom merchant photos.
   const imageUrl =
