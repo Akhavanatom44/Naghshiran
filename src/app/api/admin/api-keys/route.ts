@@ -64,6 +64,7 @@ export async function POST(request: Request) {
       tokenPrefix: token.slice(0, 16),
       expiresAt,
     }).returning({ id: adminApiKeys.id, label: adminApiKeys.label, expiresAt: adminApiKeys.expiresAt });
+    if (!created) throw new Error("API key insert returned no row");
     await logAdminEvent(admin, "api_key.created", created.label, request);
     return noStore({ ok: true, key: created, token }, 201);
   } catch (error) {
