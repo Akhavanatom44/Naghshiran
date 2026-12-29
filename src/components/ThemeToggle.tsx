@@ -4,7 +4,10 @@ import { useEffect, useState } from "react";
 
 export default function ThemeToggle() {
   const [dark, setDark] = useState(false);
-  useEffect(() => setDark(document.documentElement.dataset.theme === "dark"), []);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Sync the server-rendered toggle with the already-applied persisted theme after hydration.
+    setDark(document.documentElement.dataset.theme === "dark");
+  }, []);
 
   const toggle = () => {
     const next = dark ? "light" : "dark";
