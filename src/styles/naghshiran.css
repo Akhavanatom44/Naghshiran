@@ -677,3 +677,20 @@ h1, h2, h3, .st h2, .nq-h, #offers-title, .ft h4, .hd-brand b {
   .ft .ft-ic { width: 26px; height: 26px; }
 }
 @media (max-width: 380px) { .ft-grid { grid-template-columns: 1fr; } }
+
+
+/* Compact catalog introduction and distinct progressive/all-products actions. */
+.store-intro { max-width: 1000px; margin: -6px auto 0; padding-inline: 8px; color: var(--muted); font-size: .78rem; line-height: 1.9; text-align: center; }
+.more-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.more-actions .pc-btn { width: auto; min-width: 190px; padding-inline: 18px; }
+.pc-btn-secondary { background: var(--surface) !important; color: var(--ink) !important; border: 1px solid var(--brand) !important; box-shadow: none !important; }
+.pc-btn-secondary:hover { background: var(--brand-soft) !important; }
+.nq-offer-track { align-items: stretch; gap: 14px; padding-block: 4px 18px; }
+.nq-offer-item { flex: 0 0 clamp(190px, 22vw, 250px); }
+.nq-offer-viewport { cursor: grab; }
+.nq-offer-viewport.is-dragging { cursor: grabbing; }
+@media (max-width: 639px) {
+  .more-actions { display: grid; grid-template-columns: 1fr; }
+  .more-actions .pc-btn { width: 100%; }
+  .nq-offer-item { flex-basis: min(72vw, 230px); }
+}
