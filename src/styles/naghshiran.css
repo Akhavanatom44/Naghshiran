@@ -714,3 +714,7 @@ h1, h2, h3, .st h2, .nq-h, #offers-title, .ft h4, .hd-brand b {
   background-position: 0 0, 0 2px;
   background-repeat: repeat-x, no-repeat;
 }
+
+.store-intro h1 { margin-bottom: 3px; color: var(--ink); font-size: 1.05rem; line-height: 1.6; }
+.store-intro p { color: var(--muted); font-size: .76rem; line-height: 1.85; }
+@media (min-width: 768px) { .store-intro h1 { font-size: 1.25rem; } }
