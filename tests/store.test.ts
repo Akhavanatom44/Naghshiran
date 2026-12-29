@@ -151,7 +151,7 @@ test("catalog product codes are unique, sorted and match the current NQ records"
   assert.deepEqual(codes, [...codes].sort((a, b) => a - b));
   assert.equal(new Set(codes).size, codes.length);
   for (const item of catalog) {
-    assert.match(item.sku, /^NQ-\\d{3}$/);
+    assert.match(item.sku, /^NQ-\d{3}$/);
     assert.ok(item.name.trim(), `Missing name for ${item.sku}`);
     assert.ok(item.description.trim(), `Missing description for ${item.sku}`);
     assert.ok(item.images?.main, `Missing primary photo for ${item.sku}`);
