@@ -110,3 +110,17 @@ export const loginAttempts = sqliteTable("login_attempts", {
   attempts: integer("attempts").notNull(),
   expiresAt: integer("expires_at").notNull(),
 });
+
+
+/** Hashed bearer tokens for programmatic manager access. Raw tokens are shown only once. */
+export const adminApiKeys = sqliteTable("admin_api_keys", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  createdBy: integer("created_by").notNull().references(() => users.id),
+  label: text("label", { length: 80 }).notNull(),
+  tokenHash: text("token_hash").notNull().unique(),
+  tokenPrefix: text("token_prefix", { length: 24 }).notNull(),
+  createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull().defaultNow(),
+  lastUsedAt: integer("last_used_at", { mode: "timestamp_ms" }),
+  expiresAt: integer("expires_at", { mode: "timestamp_ms" }),
+  revokedAt: integer("revoked_at", { mode: "timestamp_ms" }),
+});
