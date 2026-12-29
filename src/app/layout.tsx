@@ -58,7 +58,6 @@ export async function generateMetadata(): Promise<Metadata> {
   const description = config.seo.description || DESCRIPTION;
   return {
     ...(site ? { metadataBase: new URL(site) } : {}),
-    alternates: { canonical: "/" },
     title: { default: "نقشیران | فروشگاه تخصصی تجهیزات نقشه‌برداری در اصفهان", template: "%s" },
     description,
     applicationName: "نقشیران",
