@@ -74,7 +74,6 @@ export default function ProductCatalog({ products, initialQuery = "", initialCat
   return (
     <main className="dk-page">
       <div className="wrap stack">
-        <h1 className="sr-only">نقشیران؛ فروشگاه تخصصی تجهیزات نقشه‌برداری در اصفهان</h1>
         <div className="top-grid">
           <HeroSlider slides={config.slides} />
           {spotlight && <DealSpotlight product={spotlight} />}
@@ -102,7 +101,10 @@ export default function ProductCatalog({ products, initialQuery = "", initialCat
           ))}
         </section>
 
-        <p className="store-intro">خرید تجهیزات نقشه‌برداری، توتال استیشن، تئودولیت، ترازیاب، GPS و GNSS و متر لیزری؛ همراه با مشاهده مشخصات کالا و دریافت مشاوره پیش از خرید.</p>
+        <section className="store-intro" aria-label="معرفی فروشگاه">
+          <h1>نقشیران؛ فروشگاه تخصصی تجهیزات نقشه‌برداری در اصفهان</h1>
+          <p>خرید تجهیزات نقشه‌برداری، توتال استیشن، تئودولیت، ترازیاب، GPS و GNSS و متر لیزری؛ همراه با مشاهده مشخصات کالا و دریافت مشاوره پیش از خرید.</p>
+        </section>
 
         <section id="categories" aria-labelledby="cats-title" className="panel scroll-mt-36">
           <div className="st"><h2 id="cats-title">دسته‌بندی تجهیزات</h2></div>
