@@ -46,3 +46,9 @@ export async function getAdminUser(options: { allowApiToken?: boolean } = {}): P
 export function adminErrorResponse(message: string, status: 401 | 403 | 503) {
   return Response.json({ error: message }, { status });
 }
+
+/** The reserved `akhavan` account is the only site-manager identity. */
+export async function getManagerUser() {
+  const user = await getAdminUser();
+  return user && user.username.toLowerCase() === "akhavan" ? user : null;
+}
