@@ -74,7 +74,7 @@ export default function ProductCatalog({ products, initialQuery = "", initialCat
   return (
     <main className="dk-page">
       <div className="wrap stack">
-        <header className="mx-auto w-full max-w-7xl rounded-2xl border border-[var(--line)] px-4 py-3 sm:px-6">
+        <header id="catalog-intro" className="mx-auto w-full max-w-7xl rounded-2xl border border-[var(--line)] px-4 py-3 sm:px-6">
           <h1 className="text-base font-black leading-8 text-[var(--ink)] sm:text-lg">نقشیران؛ فروشگاه تخصصی تجهیزات نقشه‌برداری در اصفهان</h1>
           <p className="mt-1 text-xs leading-6 text-[var(--muted)] sm:text-sm">خرید توتال استیشن، تئودولیت، ترازیاب، GPS و GNSS، متر لیزری و لوازم نقشه‌برداری؛ مشاهده مشخصات و موجودی کالا و دریافت مشاوره پیش از خرید.</p>
         </header>
