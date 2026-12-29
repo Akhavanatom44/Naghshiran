@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { BUILTIN_SLIDES, DEFAULT_CONFIG, isSafeHref, isSafeImage, type SiteConfig, type SlideCfg } from "@/lib/site-config";
 
 type Prod = { code: number; name: string; price: number; stock: number; isActive: boolean };
@@ -15,19 +15,27 @@ export default function AdminSite() {
   const [busy, setBusy] = useState(false);
   const [nb, setNb] = useState({ desktop: "", mobile: "", alt: "", href: "#shop" });
 
-  const load = useCallback(async () => {
-    try {
-      const [a, b] = await Promise.all([fetch("/api/admin/site-config", { cache: "no-store" }), fetch("/api/admin/products", { cache: "no-store" })]);
-      const da = await a.json(); const db = await b.json();
-      if (!a.ok) throw new Error(da.error);
-      setCfg(da.config);
-      if (b.ok) setProds(db.products);
-    } catch (e) {
-      setMsg({ text: e instanceof Error ? e.message : "ارتباط برقرار نشد", bad: true });
-    }
+  useEffect(() => {
+    let live = true;
+    Promise.all([
+      fetch("/api/admin/site-config", { cache: "no-store" }),
+      fetch("/api/admin/products", { cache: "no-store" }),
+    ])
+      .then(async ([configResponse, productsResponse]) => {
+        const [configData, productsData] = await Promise.all([configResponse.json(), productsResponse.json()]);
+        if (!configResponse.ok) throw new Error(configData.error ?? "دریافت تنظیمات ممکن نشد");
+        return { config: configData.config as SiteConfig, products: productsResponse.ok ? productsData.products as Prod[] : null };
+      })
+      .then(({ config, products }) => {
+        if (!live) return;
+        setCfg(config);
+        if (products) setProds(products);
+      })
+      .catch((e) => {
+        if (live) setMsg({ text: e instanceof Error ? e.message : "ارتباط برقرار نشد", bad: true });
+      });
+    return () => { live = false; };
   }, []);
-  // eslint-disable-next-line react-hooks/set-state-in-effect -- Initial admin data is fetched asynchronously from the authenticated API.
-  useEffect(() => { void load(); }, [load]);
 
   const save = async (body: unknown, ok: string) => {
     setBusy(true); setMsg(null);

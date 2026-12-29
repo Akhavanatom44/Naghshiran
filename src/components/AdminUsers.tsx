@@ -21,8 +21,24 @@ export default function AdminUsers() {
       setError(e instanceof Error ? e.message : "ارتباط برقرار نشد");
     }
   }, []);
-  // eslint-disable-next-line react-hooks/set-state-in-effect -- Initial admin data is fetched asynchronously from the authenticated API.
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => {
+    let live = true;
+    fetch("/api/admin/users")
+      .then(async (res) => {
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error ?? "دریافت کاربران ممکن نشد");
+        return data.users as Account[];
+      })
+      .then((users) => {
+        if (!live) return;
+        setList(users);
+        setError("");
+      })
+      .catch((e) => {
+        if (live) setError(e instanceof Error ? e.message : "ارتباط برقرار نشد");
+      });
+    return () => { live = false; };
+  }, []);
 
   const shown = useMemo(() => {
     const term = q.trim().toLowerCase();
