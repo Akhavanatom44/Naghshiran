@@ -39,6 +39,12 @@ const CATALOG_VERSION_KEY = "catalog_data_version";
  * secret is configured; no default manager password is embedded in the app.
  */
 async function ensureInitialAdmin(database: D1Database) {
+  // Rename the existing reserved manager account without changing its password or related records.
+  await database.prepare(`UPDATE users SET username = ?
+    WHERE lower(username) = 'admin' AND is_admin = 1
+      AND NOT EXISTS (SELECT 1 FROM users AS other WHERE lower(other.username) = ? AND other.id <> users.id)`)
+    .bind(ADMIN_USERNAME, ADMIN_USERNAME).run();
+
   const password = runtimeEnv("ADMIN_INITIAL_PASSWORD");
   if (!password) return;
 
