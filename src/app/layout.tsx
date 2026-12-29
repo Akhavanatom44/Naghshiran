@@ -62,7 +62,7 @@ async function getNavigationCategories() {
 /* Self-hosted Vazirmatn (variable weight 100–900) — served from our own
    origin so mobile visitors never wait on a third-party font CDN. */
 const vazirmatn = localFont({
-  src: "../../node_modules/vazirmatn/fonts/webfonts/Vazirmatn[wght].woff2",
+  src: "./fonts/Vazirmatn-Variable.woff2",
   variable: "--font-vazirmatn",
   display: "swap",
 });
