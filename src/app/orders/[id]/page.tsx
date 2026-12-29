@@ -98,12 +98,13 @@ export default async function OrderDetailPage({
               روش تحویل
             </p>
             <p className="mt-2 font-black text-white">
-              {order.deliveryMethod === "pickup" ? "تحویل حضوری از فروشگاه" : "ارسال با پیک"}
+              {order.deliveryMethod === "pickup" ? "تحویل حضوری از فروشگاه" : "ارسال به شهر مقصد (با هماهنگی)"}
             </p>
             <p className="mt-1 leading-6 text-[var(--muted)]">
               {order.deliveryMethod === "ship" ? order.address : STORE_ADDRESS}
             </p>
             {order.deliveryMethod === "ship" && <p className="mt-2 text-xs font-bold text-amber-200">کد پستی: <b dir="ltr">{order.postalCode || "—"}</b></p>}
+            {order.deliveryMethod === "ship" && <p className="mt-2 text-xs leading-6 text-[var(--muted)]">هزینه و زمان تقریبی ارسال با توجه به مقصد، پیش از تأیید نهایی با شما هماهنگ می‌شود.</p>}
           </div>
         </div>
 

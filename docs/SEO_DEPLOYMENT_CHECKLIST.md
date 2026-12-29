@@ -4,7 +4,7 @@
 
 ## پیش از انتشار
 
-1. در Cloudflare، برای Worker با نام `naghshiran` یک Secret با نام `STORE_CARD_NUMBER` بسازید. مقدار باید شماره کارت ۱۶ رقمی فعلی فروشگاه باشد. این مقدار را در GitHub، کد مرورگر یا پیام عمومی قرار ندهید. روش جایگزین از ریشه پروژه:
+1. در Cloudflare Dashboard وارد Workers & Pages → `naghshiran` → Settings → Variables and Secrets شوید و در بخش Production یک Secret با نام `STORE_CARD_NUMBER` بسازید. مقدار باید شماره کارت ۱۶ رقمی فعلی فروشگاه باشد. این مقدار را در GitHub، کد مرورگر یا پیام عمومی قرار ندهید. روش جایگزین از ریشه پروژه:
    ```bash
    npx wrangler secret put STORE_CARD_NUMBER
    ```

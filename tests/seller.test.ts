@@ -125,8 +125,11 @@ test("nationwide delivery wording explains that fee and ETA are confirmed before
   const checkout = readFileSync("src/app/checkout/page.tsx", "utf8");
   const product = readFileSync("src/app/products/[code]/page.tsx", "utf8");
   const policy = readFileSync("src/app/shipping-and-warranty/page.tsx", "utf8");
+  const orderDetail = readFileSync("src/app/orders/[id]/page.tsx", "utf8");
   assert.ok(checkout.includes("ارسال به سراسر کشور"));
   assert.ok(checkout.includes("هزینه و زمان تقریبی تحویل"));
   assert.ok(product.includes("ارسال به سراسر کشور با هماهنگی فروشگاه"));
   assert.ok(policy.includes("هزینه، زمان تقریبی و روش ارسال باید پیش از نهایی کردن سفارش مشخص شود"));
+  assert.ok(orderDetail.includes("ارسال به شهر مقصد (با هماهنگی)"));
+  assert.ok(!orderDetail.includes("ارسال با پیک"));
 });
