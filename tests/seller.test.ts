@@ -148,6 +148,8 @@ test("storefront typography, footer and product browsing controls are polished",
   assert.ok(footer.includes("<footer") && footer.includes("<section"));
   assert.ok(catalog.includes("more.sig === sig ? more.n : 16"));
   assert.ok(catalog.includes("نمایش تمامی محصولات"));
+  assert.ok(catalog.includes("<h1>نقشیران؛ فروشگاه تخصصی تجهیزات نقشه‌برداری در اصفهان</h1>"));
+  assert.ok(!catalog.includes("className=\"sr-only\""));
 });
 
 test("admin API keys are hashed, revocable and unavailable to bearer-key management calls", () => {
