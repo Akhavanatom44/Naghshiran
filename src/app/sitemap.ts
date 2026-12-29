@@ -35,6 +35,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${site}/about`, changeFrequency: "monthly", priority: 0.4 },
     { url: `${site}/contact`, changeFrequency: "monthly", priority: 0.5 },
     { url: `${site}/shipping-and-warranty`, changeFrequency: "monthly", priority: 0.4 },
+    { url: `${site}/faq`, changeFrequency: "monthly", priority: 0.4 },
+    { url: `${site}/terms`, changeFrequency: "yearly", priority: 0.2 },
+    { url: `${site}/privacy`, changeFrequency: "yearly", priority: 0.2 },
   ];
   return [
     ...staticPages,

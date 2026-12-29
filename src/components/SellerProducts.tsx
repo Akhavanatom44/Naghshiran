@@ -2,7 +2,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import ProductImage from "./ProductImage";
 import {
-  compressReceipt,
+  compressProductImageVariants,
   RECEIPT_INPUT_MAX_BYTES,
   RECEIPT_MIME_TYPES,
 } from "@/lib/receipt-image";
@@ -91,10 +91,22 @@ export default function SellerProducts() {
         method: draft.id ? "PATCH" : "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          ...draft,
-          discountPercent: discount ? draft.discountPercent : 0,
-          expectedUpdatedAt: original?.updatedAt,
-          expectedStock: original?.stock,
+          ...(draft.id ? {
+            id: draft.id,
+            name: draft.name,
+            description: draft.description,
+            category: draft.category,
+            price: draft.price,
+            stock: draft.stock,
+            imageUrl: draft.imageUrl,
+            discountPercent: discount ? draft.discountPercent : 0,
+            isActive: draft.isActive,
+            expectedUpdatedAt: original?.updatedAt,
+            expectedStock: original?.stock,
+          } : {
+            ...draft,
+            discountPercent: discount ? draft.discountPercent : 0,
+          }),
         }),
       });
       const data = await res.json();
@@ -222,9 +234,11 @@ export default function SellerProducts() {
                 min={1}
                 max={999999999}
                 value={draft.code || ""}
+                disabled={Boolean(draft.id)}
                 onChange={(e) => change({ code: Number(e.target.value) })}
                 className="input-field mt-2"
               />
+              {draft.id && <span className="mt-1 block text-xs text-slate-400">کد محصول پس از ساخت ثابت است تا نشانی صفحه و سابقه سفارش‌ها تغییر نکند.</span>}
             </label>
             <label className="text-sm">
               نام محصول *
@@ -352,11 +366,11 @@ export default function SellerProducts() {
                     setUploading(true);
                     setError("");
                     try {
-                      const image = await compressReceipt(file, 350_000);
+                      const variants = await compressProductImageVariants(file);
                       const res = await fetch("/api/admin/images", {
                         method: "POST",
                         headers: { "Content-Type": "application/json" },
-                        body: JSON.stringify({ image }),
+                        body: JSON.stringify(variants),
                       });
                       const data = await res.json();
                       if (!res.ok) throw new Error(data.error);
