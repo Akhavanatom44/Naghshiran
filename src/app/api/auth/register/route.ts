@@ -72,7 +72,7 @@ export async function POST(req: Request) {
   }
 
   // Fail before creating an account if cookies cannot be signed.
-  if (parsed.data.username === "admin") {
+  if (["admin", "akhavan"].includes(parsed.data.username)) {
     return Response.json(
       { error: "این نام کاربری قابل ثبت نیست" },
       { status: 409 },

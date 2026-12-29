@@ -133,3 +133,49 @@ test("nationwide delivery wording explains that fee and ETA are confirmed before
   assert.ok(orderDetail.includes("ارسال به شهر مقصد (با هماهنگی)"));
   assert.ok(!orderDetail.includes("ارسال با پیک"));
 });
+
+
+test("storefront typography, footer and product browsing controls are polished", () => {
+  const layout = readFileSync("src/app/layout.tsx", "utf8");
+  const styles = readFileSync("src/styles/naghshiran.css", "utf8");
+  const footer = readFileSync("src/components/Footer.tsx", "utf8");
+  const catalog = readFileSync("src/components/ProductCatalog.tsx", "utf8");
+  assert.ok(layout.includes("./fonts/Lalezar-arabic.woff2"));
+  assert.ok(layout.includes("./fonts/Vazirmatn-Variable.woff2"));
+  assert.ok(styles.includes("text-decoration: none !important"));
+  assert.ok(styles.includes("var(--font-lalezar)"));
+  assert.ok(footer.includes("علیرضا اخوان حریری"));
+  assert.ok(footer.includes("<footer") && footer.includes("<section"));
+  assert.ok(catalog.includes("more.sig === sig ? more.n : 16"));
+  assert.ok(catalog.includes("نمایش تمامی محصولات"));
+  assert.ok(catalog.includes("<h1>نقشیران؛ فروشگاه تخصصی تجهیزات نقشه‌برداری در اصفهان</h1>"));
+  assert.ok(!catalog.includes("className=\"sr-only\""));
+});
+
+test("admin API keys are hashed, revocable and unavailable to bearer-key management calls", () => {
+  const schema = readFileSync("src/db/schema.ts", "utf8");
+  const auth = readFileSync("src/lib/admin.ts", "utf8");
+  const route = readFileSync("src/app/api/admin/api-keys/route.ts", "utf8");
+  const panel = readFileSync("src/components/SellerPanel.tsx", "utf8");
+  const ui = readFileSync("src/components/AdminApiKeys.tsx", "utf8");
+  assert.ok(schema.includes('sqliteTable("admin_api_keys"'));
+  assert.ok(auth.includes('authorization'));
+  assert.ok(auth.includes('SHA-256'));
+  assert.ok(route.includes('getAdminUser({ allowApiToken: false })'));
+  assert.ok(route.includes("tokenHash: await hashAdminApiToken(token)"));
+  assert.ok(route.includes("revokedAt: new Date()"));
+  assert.ok(panel.includes('<AdminApiKeys />'));
+  assert.ok(ui.includes("فقط همین یک‌بار نمایش داده می‌شود"));
+});
+
+test("primary manager is Akhavan and the weak 1234 password is never hard-coded", () => {
+  const credentials = readFileSync("src/lib/admin-credentials.ts", "utf8");
+  const login = readFileSync("src/app/api/auth/login/route.ts", "utf8");
+  const register = readFileSync("src/app/api/auth/register/route.ts", "utf8");
+  const migration = readFileSync("drizzle/0006_admin_api_keys.sql", "utf8");
+  assert.ok(credentials.includes('"akhavan"'));
+  assert.ok(login.includes("user.username.toLowerCase() === ADMIN_USERNAME"));
+  assert.ok(register.includes('["admin", "akhavan"]'));
+  assert.ok(migration.includes("SET username = 'akhavan'"));
+  assert.ok(!credentials.includes("1234"));
+});

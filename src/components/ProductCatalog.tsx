@@ -52,7 +52,7 @@ export default function ProductCatalog({ products, initialQuery = "", initialCat
   }, [products, query, activeCategory, sortOrder, inStock]);
 
   const sig = `${query}|${activeCategory}|${sortOrder}|${inStock}`;
-  const limit = more.sig === sig ? more.n : 20;
+  const limit = more.sig === sig ? more.n : 16;
   const pageItems = visibleProducts.slice(0, limit);
 
   const specialOffers = useMemo(
@@ -74,10 +74,6 @@ export default function ProductCatalog({ products, initialQuery = "", initialCat
   return (
     <main className="dk-page">
       <div className="wrap stack">
-        <header id="catalog-intro" className="mx-auto w-full max-w-7xl rounded-2xl border border-[var(--line)] px-4 py-3 sm:px-6">
-          <h1 className="text-base font-black leading-8 text-[var(--ink)] sm:text-lg">نقشیران؛ فروشگاه تخصصی تجهیزات نقشه‌برداری در اصفهان</h1>
-          <p className="mt-1 text-xs leading-6 text-[var(--muted)] sm:text-sm">خرید توتال استیشن، تئودولیت، ترازیاب، GPS و GNSS، متر لیزری و لوازم نقشه‌برداری؛ مشاهده مشخصات و موجودی کالا و دریافت مشاوره پیش از خرید.</p>
-        </header>
         <div className="top-grid">
           <HeroSlider slides={config.slides} />
           {spotlight && <DealSpotlight product={spotlight} />}
@@ -103,6 +99,11 @@ export default function ProductCatalog({ products, initialQuery = "", initialCat
               <span><b>{title}</b><small>{sub}</small></span>
             </div>
           ))}
+        </section>
+
+        <section id="catalog-intro" className="store-intro" aria-label="معرفی فروشگاه">
+          <h1>نقشیران؛ فروشگاه تخصصی تجهیزات نقشه‌برداری در اصفهان</h1>
+          <p>خرید تجهیزات نقشه‌برداری، توتال استیشن، تئودولیت، ترازیاب، GPS و GNSS و متر لیزری؛ همراه با مشاهده مشخصات کالا و دریافت مشاوره پیش از خرید.</p>
         </section>
 
         <section id="categories" aria-labelledby="cats-title" className="panel scroll-mt-36">
@@ -189,8 +190,9 @@ export default function ProductCatalog({ products, initialQuery = "", initialCat
                 </div>
               )}
               {visibleProducts.length > limit && (
-                <div className="more-row">
+                <div className="more-row more-actions">
                   <button type="button" className="pc-btn" onClick={() => setMore({ sig, n: limit + 20 })}>نمایش {faNum(Math.min(20, visibleProducts.length - limit))} محصول دیگر</button>
+                  <button type="button" className="pc-btn pc-btn-secondary" onClick={() => setMore({ sig, n: visibleProducts.length })}>نمایش تمامی محصولات ({faNum(visibleProducts.length)})</button>
                 </div>
               )}
             </div>

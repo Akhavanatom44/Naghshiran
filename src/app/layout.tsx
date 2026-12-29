@@ -62,8 +62,15 @@ async function getNavigationCategories() {
 /* Self-hosted Vazirmatn (variable weight 100–900) — served from our own
    origin so mobile visitors never wait on a third-party font CDN. */
 const vazirmatn = localFont({
-  src: "../../node_modules/vazirmatn/fonts/webfonts/Vazirmatn[wght].woff2",
+  src: "./fonts/Vazirmatn-Variable.woff2",
   variable: "--font-vazirmatn",
+  display: "swap",
+});
+
+const lalezar = localFont({
+  src: "./fonts/Lalezar-arabic.woff2",
+  variable: "--font-lalezar",
+  weight: "400",
   display: "swap",
 });
 
@@ -117,7 +124,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
     <html
       lang="fa"
       dir="rtl"
-      className={vazirmatn.variable}
+      className={`${vazirmatn.variable} ${lalezar.variable}`}
       suppressHydrationWarning
       data-scroll-behavior="smooth"
     >
@@ -129,7 +136,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
           <CartProvider>
             <Navbar categories={navCategories} announcement={siteConfig.announcement} />
             <div className="min-h-[70vh]">{children}</div>
-            <Footer categories={navCategories} />
+            <Footer />
             <MobileNav />
             <CartSummaryBar />
             <BackToTop />

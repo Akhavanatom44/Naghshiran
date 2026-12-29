@@ -11,9 +11,10 @@ import AdminBackup from "./AdminBackup";
 import AdminAudit from "./AdminAudit";
 import AdminAnalytics from "./AdminAnalytics";
 import AdminUsers from "./AdminUsers";
+import AdminApiKeys from "./AdminApiKeys";
 import Logo from "./Logo";
 
-type Tab = "orders" | "stats" | "products" | "pricing" | "site" | "messages" | "users" | "backup" | "audit" | "security";
+type Tab = "orders" | "stats" | "products" | "pricing" | "site" | "messages" | "users" | "backup" | "audit" | "security" | "api";
 
 const TABS: { key: Tab; label: string }[] = [
   { key: "orders", label: "سفارش‌ها و فیش‌ها" },
@@ -26,6 +27,7 @@ const TABS: { key: Tab; label: string }[] = [
   { key: "backup", label: "پشتیبان‌گیری و بازگردانی" },
   { key: "audit", label: "گزارش امنیتی" },
   { key: "security", label: "امنیت حساب" },
+  { key: "api", label: "دسترسی API" },
 ];
 
 export default function SellerPanel({ name = "" }: { name?: string }) {
@@ -72,6 +74,7 @@ export default function SellerPanel({ name = "" }: { name?: string }) {
       {tab === "users" && <AdminUsers />}
       {tab === "backup" && <AdminBackup canRestore />}
       {tab === "audit" && <AdminAudit />}
+      {tab === "api" && <AdminApiKeys />}
       {tab === "security" && (
         <main className="mx-auto max-w-xl px-4 py-8">
           <form
@@ -109,7 +112,7 @@ export default function SellerPanel({ name = "" }: { name?: string }) {
           >
             <h2 className="text-lg font-black">تغییر رمز حساب مدیریت</h2>
             <p className="text-sm leading-7 text-[var(--brand-ink)]">
-              رمز اولیه ساده است. برای جلوگیری از دسترسی دیگران، همین حالا یک رمز طولانی و منحصربه‌فرد انتخاب کنید. تغییر رمز، ورودهای قبلی را باطل می‌کند.
+              برای جلوگیری از دسترسی دیگران، از یک رمز طولانی و منحصربه‌فرد استفاده کنید. تغییر رمز، ورودهای قبلی را باطل می‌کند.
             </p>
             <label className="block text-sm">
               رمز فعلی

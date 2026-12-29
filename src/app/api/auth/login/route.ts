@@ -77,7 +77,7 @@ export async function POST(req: Request) {
 
   if (
     user?.isAdmin &&
-    user.username === ADMIN_USERNAME &&
+    user.username.toLowerCase() === ADMIN_USERNAME &&
     user.passwordHash === LEGACY_ADMIN_PASSWORD_HASH
   ) {
     return Response.json(
