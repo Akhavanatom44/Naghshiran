@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import localFont from "next/font/local";
+import { asc, eq } from "drizzle-orm";
 import "./globals.css";
 import "../styles/naghshiran.css";
 import { CartProvider } from "@/lib/cart-context";
@@ -15,24 +16,48 @@ import Analytics from "@/components/Analytics";
 import ComparePill from "@/components/ComparePill";
 import ContactFab from "@/components/ContactFab";
 import { CATALOG_PRODUCTS } from "@/data/catalog";
+import { getDb } from "@/db";
+import { products } from "@/db/schema";
 import { getSiteConfig } from "@/lib/site-config-server";
 import { categoryRank } from "@/lib/category-order";
 import { getSiteUrl } from "@/lib/site-url";
 
-const NAV_CATEGORIES = Object.values(
-  CATALOG_PRODUCTS.reduce<Record<string, { name: string; count: number; code: number; imageUrl: string; stock: number }>>((acc, p) => {
-    const cur = acc[p.category];
-    if (!cur) acc[p.category] = { name: p.category, count: 1, code: p.code, imageUrl: p.imageUrl, stock: p.stock };
-    else {
-      cur.count += 1;
-      // Prefer an in-stock product as the category picture.
-      if (cur.stock <= 0 && p.stock > 0) Object.assign(cur, { code: p.code, imageUrl: p.imageUrl, stock: p.stock });
+type NavProduct = { name: string; code: number; imageUrl: string; stock: number };
+function groupNavigationCategories(rows: { category: string; code: number; imageUrl: string; stock: number }[]) {
+  const grouped = new Map<string, { name: string; count: number; code: number; imageUrl: string; stock: number }>();
+  for (const product of rows) {
+    if (!product.category) continue;
+    const current = grouped.get(product.category);
+    if (!current) {
+      grouped.set(product.category, { name: product.category, count: 1, code: product.code, imageUrl: product.imageUrl, stock: product.stock });
+    } else {
+      current.count += 1;
+      if (current.stock <= 0 && product.stock > 0) {
+        current.code = product.code;
+        current.imageUrl = product.imageUrl;
+        current.stock = product.stock;
+      }
     }
-    return acc;
-  }, {}),
-)
-  .map(({ name, count, code, imageUrl }) => ({ name, count, code, imageUrl }))
-  .sort((a, b) => categoryRank(a.name) - categoryRank(b.name));
+  }
+  return [...grouped.values()].sort((a, b) => categoryRank(a.name) - categoryRank(b.name));
+}
+
+async function getNavigationCategories() {
+  try {
+    const db = await getDb();
+    const rows = await db.select({
+      category: products.category,
+      code: products.code,
+      imageUrl: products.imageUrl,
+      stock: products.stock,
+    }).from(products).where(eq(products.isActive, true)).orderBy(asc(products.code));
+    // An intentionally empty inventory should not expose dead category links.
+    return groupNavigationCategories(rows);
+  } catch {
+    // The local catalog is used only while D1 is unavailable.
+    return groupNavigationCategories(CATALOG_PRODUCTS);
+  }
+}
 
 /* Self-hosted Vazirmatn (variable weight 100–900) — served from our own
    origin so mobile visitors never wait on a third-party font CDN. */
@@ -45,10 +70,9 @@ const vazirmatn = localFont({
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  viewportFit: "cover", // needed so env(safe-area-inset-*) works on notched phones
+  viewportFit: "cover",
   themeColor: "#0b1730",
 };
-
 
 const DESCRIPTION =
   "فروشگاه تخصصی تجهیزات نقشه‌برداری در اصفهان: توتال استیشن، تئودولیت، ترازیاب، جی‌پی‌اس، خط‌تراز لیزری و متر لیزری با ضمانت اصالت کالا. خرید آنلاین، ارسال به سراسر کشور و تحویل حضوری.";
@@ -57,18 +81,24 @@ export async function generateMetadata(): Promise<Metadata> {
   const [site, config] = await Promise.all([getSiteUrl(), getSiteConfig()]);
   const description = config.seo.description || DESCRIPTION;
   return {
-    ...(site ? { metadataBase: new URL(site) } : {}),
-    alternates: { canonical: "/" },
+    metadataBase: new URL(site),
+    // Canonical URLs belong to each route. A root-level canonical would
+    // incorrectly point every route without custom metadata back to "/".
     title: { default: "نقشیران | فروشگاه تخصصی تجهیزات نقشه‌برداری در اصفهان", template: "%s" },
     description,
     applicationName: "نقشیران",
     keywords: ["تجهیزات نقشه‌برداری", "توتال استیشن", "تئودولیت", "ترازیاب", "جی‌پی‌اس نقشه‌برداری", "خط‌تراز لیزری", "متر لیزری", "فروشگاه نقشه‌برداری اصفهان", "نقشیران"],
     robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 } },
     ...(config.seo.googleVerification ? { verification: { google: config.seo.googleVerification } } : {}),
-    icons: { icon: [{ url: "/favicon.ico", type: "image/x-icon" }], shortcut: "/favicon.ico", apple: "/images/nq/login-totalstation.png" },
+    icons: {
+      icon: [{ url: "/favicon.ico", type: "image/x-icon" }, { url: "/icon-192.png", type: "image/png", sizes: "192x192" }],
+      shortcut: "/favicon.ico",
+      apple: "/icon-192.png",
+    },
+    manifest: "/manifest.webmanifest",
     openGraph: {
       type: "website",
-      ...(site ? { url: site } : {}),
+      url: site,
       locale: "fa_IR",
       siteName: "نقشیران",
       title: "نقشیران | فروشگاه تخصصی تجهیزات نقشه‌برداری",
@@ -82,7 +112,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export const dynamic = "force-dynamic";
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
-  const siteConfig = await getSiteConfig();
+  const [siteConfig, navCategories] = await Promise.all([getSiteConfig(), getNavigationCategories()]);
   return (
     <html
       lang="fa"
@@ -97,9 +127,9 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
       <body className="relative min-h-dvh bg-[var(--bg)] font-[family-name:var(--font-vazirmatn)] text-[var(--ink)] antialiased">
         <AuthProvider>
           <CartProvider>
-            <Navbar categories={NAV_CATEGORIES} announcement={siteConfig.announcement} />
+            <Navbar categories={navCategories} announcement={siteConfig.announcement} />
             <div className="min-h-[70vh]">{children}</div>
-            <Footer categories={NAV_CATEGORIES} />
+            <Footer categories={navCategories} />
             <MobileNav />
             <CartSummaryBar />
             <BackToTop />
