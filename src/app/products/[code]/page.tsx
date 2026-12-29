@@ -92,7 +92,7 @@ export default async function ProductPage({ params }: Props) {
   const conditionText = `${product.name} ${product.description}`;
   const itemCondition = /کارکرده|دست\s?دوم|دست‌دوم|استوک/i.test(conditionText)
     ? "https://schema.org/UsedCondition"
-    : /(^|[\s،|])(?:نو|آکبند)(?:$|[\s،|])/i.test(conditionText)
+    : !/در\s+حد\s+نو/i.test(conditionText) && /(^|[\s،|])(?:نو|آکبند)(?:$|[\s،|])/i.test(conditionText)
       ? "https://schema.org/NewCondition"
       : undefined;
   const jsonLd = [
