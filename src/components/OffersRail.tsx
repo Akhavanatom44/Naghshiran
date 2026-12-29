@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from "react";
 import ProductCard, { type ProductForCard } from "@/components/ProductCard";
 import { faNum } from "@/lib/format";
-import { RAIL_SECONDS_PER_CARD } from "@/lib/site-config";
 
 /** Slow horizontal offers rail with native touch scrolling, mouse dragging and manual arrows. */
 export default function OffersRail({ products, speed = "slow" }: { products: ProductForCard[]; speed?: "slow" | "normal" | "fast"; title?: string }) {
@@ -11,6 +10,7 @@ export default function OffersRail({ products, speed = "slow" }: { products: Pro
   const viewport = useRef<HTMLDivElement>(null);
   const drag = useRef({ active: false, x: 0, left: 0, moved: 0 });
   const pausedUntil = useRef(0);
+  const hovered = useRef(false);
   const [visible, setVisible] = useState(true);
 
   const pause = (duration = 6000) => { pausedUntil.current = Date.now() + duration; };
@@ -34,16 +34,26 @@ export default function OffersRail({ products, speed = "slow" }: { products: Pro
   }, []);
 
   useEffect(() => {
-    const timer = window.setInterval(() => {
-      const el = viewport.current;
-      if (!el || !visible || document.hidden || Date.now() < pausedUntil.current || shown.length < 2) return;
-      const card = el.querySelector<HTMLElement>(".nq-offer-item");
-      const distance = (card?.getBoundingClientRect().width ?? 180) + 16;
-      const atEnd = Math.abs(el.scrollLeft) + el.clientWidth >= el.scrollWidth - 12;
-      if (atEnd) el.scrollTo({ left: 0, behavior: "smooth" });
-      else el.scrollBy({ left: -distance, behavior: "smooth" });
-    }, RAIL_SECONDS_PER_CARD[speed] * 1000);
-    return () => window.clearInterval(timer);
+    const el = viewport.current;
+    if (!el || shown.length < 2) return;
+    let frame = 0;
+    let previous = 0;
+    const pixelsPerSecond = speed === "slow" ? 18 : speed === "normal" ? 28 : 42;
+    const animate = (now: number) => {
+      if (!previous) previous = now;
+      const delta = Math.min(48, now - previous);
+      previous = now;
+      if (visible && !document.hidden && !hovered.current && !drag.current.active && Date.now() >= pausedUntil.current) {
+        const maxScroll = el.scrollWidth - el.clientWidth;
+        if (maxScroll > 4) {
+          const next = Math.abs(el.scrollLeft) + pixelsPerSecond * delta / 1000;
+          el.scrollLeft = next >= maxScroll - 1 ? 0 : -next;
+        }
+      }
+      frame = window.requestAnimationFrame(animate);
+    };
+    frame = window.requestAnimationFrame(animate);
+    return () => window.cancelAnimationFrame(frame);
   }, [visible, shown.length, speed]);
 
   return (
@@ -51,8 +61,8 @@ export default function OffersRail({ products, speed = "slow" }: { products: Pro
       <div
         ref={viewport}
         className={`nq-offer-viewport ${visible ? "" : "is-off"}`}
-        onMouseEnter={() => pause(60000)}
-        onMouseLeave={() => { if (!drag.current.active) pause(1200); }}
+        onMouseEnter={() => { hovered.current = true; pause(60000); }}
+        onMouseLeave={() => { hovered.current = false; if (!drag.current.active) pause(1200); }}
         onTouchStart={() => pause()}
         onTouchMove={() => pause()}
         onPointerDown={(event) => {
