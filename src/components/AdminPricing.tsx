@@ -33,6 +33,7 @@ export default function AdminPricing() {
     if (res.ok) setRows(data.products);
     else setMsg(data.error ?? "دریافت محصولات ممکن نشد");
   }, []);
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- Initial admin data is fetched asynchronously from the authenticated API.
   useEffect(() => { void load(); }, [load]);
 
   const categories = useMemo(() => [...new Set(rows.map((r) => r.category))], [rows]);
