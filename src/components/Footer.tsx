@@ -8,6 +8,9 @@ import { STORE_ADDRESS, STORE_NAME, STORE_PHONE_DISPLAY, STORE_PHONE_TEL } from 
 const quick: [string, string][] = [
   ["/#shop", "همه محصولات"],
   ["/#special-offers", "تخفیف‌های ویژه"],
+  ["/about", "درباره ما"],
+  ["/contact", "تماس با ما"],
+  ["/shipping-and-warranty", "ارسال و ضمانت"],
   ["/compare", "مقایسه کالاها"],
   ["/cart", "سبد خرید"],
   ["/orders", "پیگیری سفارش"],
@@ -36,6 +39,7 @@ export default function Footer({ categories = [] }: { categories?: { name: strin
           <ul className="ft-contact-list">
             <li className="ft-row"><span className="ft-ic"><MapPinIcon className="h-5 w-5" /></span><span>{STORE_ADDRESS}</span></li>
             <li className="ft-row"><span className="ft-ic"><PhoneIcon className="h-5 w-5" /></span><a href={STORE_PHONE_TEL} dir="ltr">{STORE_PHONE_DISPLAY}</a></li>
+            <li className="ft-row"><Link href="/contact">نشانی و مسیریابی در نشان</Link></li>
           </ul>
         </section>
         <section>
@@ -43,8 +47,8 @@ export default function Footer({ categories = [] }: { categories?: { name: strin
           <ul className="ft-links">{quick.map(([href, label]) => <li key={href}><Link href={href}>{label}</Link></li>)}</ul>
         </section>
         <section>
-          <h4>دسته‌بندی‌های پرطرفدار</h4>
-          <ul className="ft-links">{categories.slice(0, 7).map((c) => <li key={c.name}><Link href={`/category/${encodeURIComponent(c.name)}`}>{c.name}</Link></li>)}</ul>
+          <h4>دسته‌بندی‌های فعال</h4>
+          <ul className="ft-links">{categories.map((c) => <li key={c.name}><Link href={`/category/${encodeURIComponent(c.name)}`}>{c.name}</Link></li>)}</ul>
         </section>
       </div>
       <div className="ft-copy"><div className="wrap"><p>© {year} فروشگاه {STORE_NAME} — کلیه حقوق محفوظ است.</p><p>تجهیزات تخصصی نقشه‌برداری در اصفهان</p></div></div>
