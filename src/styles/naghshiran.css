@@ -592,3 +592,46 @@ html[data-theme="dark"] .nf-reticle span { background: #fff; }
 @media (min-width: 768px) {
   .bn { aspect-ratio: 3.15 / 1; max-height: 290px; min-height: 190px; border-radius: 20px; }
 }
+
+
+/* Hero banner v2: large editorial-sized carousel with a deliberate, centered crop.
+   The desktop and mobile artwork remain separate; cover removes the letterboxed look. */
+.bn {
+  width: 100%;
+  height: clamp(360px, 44vw, 540px);
+  min-height: 0;
+  max-height: none;
+  aspect-ratio: auto;
+  overflow: hidden;
+}
+.bn-slide,
+.bn-slide picture {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.bn-slide img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  object-fit: cover;
+  object-position: center 50%;
+}
+@media (max-width: 767px) {
+  .bn {
+    height: clamp(220px, 64vw, 300px);
+    min-height: 0;
+    max-height: none;
+    aspect-ratio: auto;
+    border-radius: 14px;
+  }
+  .bn-slide img {
+    object-position: center 50%;
+  }
+}
+@media (min-width: 768px) {
+  .bn {
+    border-radius: 22px;
+  }
+}
