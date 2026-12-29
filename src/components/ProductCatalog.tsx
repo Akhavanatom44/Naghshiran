@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import Link from "next/link";
 import ProductCard, { type ProductForCard } from "@/components/ProductCard";
 import OffersCarousel from "@/components/OffersCarousel";
 import OffersRail from "@/components/OffersRail";
@@ -75,7 +76,10 @@ export default function ProductCatalog({ products, initialQuery = "", initialCat
   return (
     <main className="dk-page">
       <div className="wrap stack">
-        <h1 className="sr-only">نقشیران؛ فروشگاه تخصصی تجهیزات نقشه‌برداری در اصفهان</h1>
+        <header className="panel cat-head" aria-labelledby="home-title">
+          <h1 className="nq-h" id="home-title">فروشگاه تخصصی تجهیزات نقشه‌برداری نقشیران</h1>
+          <p>خرید و بررسی انواع توتال استیشن، ترازیاب، تئودولیت، جی‌پی‌اس و تجهیزات نقشه‌برداری؛ همراه با مشاوره تخصصی، استعلام موجودی و ارسال به سراسر ایران.</p>
+        </header>
         <div className="top-grid">
           <HeroSlider slides={config.slides} />
           {spotlight && <DealSpotlight product={spotlight} />}
@@ -108,13 +112,18 @@ export default function ProductCatalog({ products, initialQuery = "", initialCat
           <div className="st"><h2 id="cats-title">دسته‌بندی تجهیزات</h2></div>
           <div className="cc-row">
             {[ALL, ...categories].map((c) => (
-              <button key={c} type="button" onClick={() => pickCategory(c)} className={`cc ${activeCategory === c ? "is-active" : ""}`}>
+              <Link
+                key={c}
+                href={c === ALL ? "#shop" : `/category/${encodeURIComponent(c)}`}
+                aria-label={c === ALL ? "مشاهده همه محصولات" : `مشاهده محصولات دسته ${c}`}
+                className={`cc ${activeCategory === c ? "is-active" : ""}`}
+              >
                 <i className={c === ALL ? "all" : ""}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={`${IMG}${categoryArt(c)}.webp`} alt="" width={120} height={120} loading="lazy" decoding="async" className="cc-im" />
                 </i>
                 <span>{c}</span>
-              </button>
+              </Link>
             ))}
           </div>
         </section>
