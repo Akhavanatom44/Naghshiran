@@ -101,7 +101,7 @@ export default function ProductCatalog({ products, initialQuery = "", initialCat
           ))}
         </section>
 
-        <section className="store-intro" aria-label="معرفی فروشگاه">
+        <section id="catalog-intro" className="store-intro" aria-label="معرفی فروشگاه">
           <h1>نقشیران؛ فروشگاه تخصصی تجهیزات نقشه‌برداری در اصفهان</h1>
           <p>خرید تجهیزات نقشه‌برداری، توتال استیشن، تئودولیت، ترازیاب، GPS و GNSS و متر لیزری؛ همراه با مشاهده مشخصات کالا و دریافت مشاوره پیش از خرید.</p>
         </section>
