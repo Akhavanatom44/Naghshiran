@@ -112,12 +112,11 @@ export default function AdminAnalytics() {
 
   useEffect(() => {
     let live = true;
-    setError("");
     fetch(`/api/admin/analytics?range=${range}`)
       .then(async (r) => {
         const d = await r.json();
         if (!r.ok) throw new Error(d.error);
-        if (live) setData(d);
+        if (live) { setData(d); setError(""); }
       })
       .catch((e) => live && setError(e instanceof Error ? e.message : "خطا"));
     return () => {

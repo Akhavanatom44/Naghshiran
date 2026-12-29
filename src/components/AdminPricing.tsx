@@ -33,7 +33,18 @@ export default function AdminPricing() {
     if (res.ok) setRows(data.products);
     else setMsg(data.error ?? "دریافت محصولات ممکن نشد");
   }, []);
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => {
+    let live = true;
+    fetch("/api/admin/products", { cache: "no-store" })
+      .then(async (res) => {
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error ?? "دریافت محصولات ممکن نشد");
+        return data.products as Row[];
+      })
+      .then((products) => { if (live) setRows(products); })
+      .catch((e) => { if (live) setMsg(e instanceof Error ? e.message : "دریافت محصولات ممکن نشد"); });
+    return () => { live = false; };
+  }, []);
 
   const categories = useMemo(() => [...new Set(rows.map((r) => r.category))], [rows]);
   const shown = rows.filter((r) => r.isActive && `${r.name} ${r.code}`.includes(query.trim()));
