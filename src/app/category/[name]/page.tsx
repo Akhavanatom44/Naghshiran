@@ -5,6 +5,7 @@ import { eq } from "drizzle-orm";
 import { getDb } from "@/db";
 import { products } from "@/db/schema";
 import { CATALOG_PRODUCTS } from "@/data/catalog";
+import { CATEGORY_GUIDES } from "@/data/category-guides";
 import { presentProduct } from "@/lib/product-pricing";
 import { categoryRank } from "@/lib/category-order";
 import { faNum } from "@/lib/format";
@@ -42,14 +43,15 @@ async function load(raw: string): Promise<Loaded | null> {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const data = await load((await params).name);
-  if (!data) return { title: "دسته‌بندی پیدا نشد", robots: { index: false } };
+  if (!data) return { title: "دسته‌بندی پیدا نشد", robots: { index: false, follow: false } };
   const { category, items } = data;
+  const guide = CATEGORY_GUIDES[category];
   const prices = items.filter((p) => p.price > 0).map((p) => p.price);
   const from = prices.length ? ` شروع قیمت از ${faNum(Math.min(...prices))} تومان.` : "";
-  const description = `خرید ${category} از فروشگاه نقشیران؛ ${faNum(items.length)} مدل در فروشگاه با ضمانت اصالت کالا.${from} ارسال به سراسر کشور و تحویل حضوری در اصفهان.`;
+  const description = `${guide?.intro ?? `خرید ${category} از فروشگاه نقشیران.`} ${from} ارسال به سراسر کشور و تحویل حضوری در اصفهان.`.slice(0, 300);
   const url = `/category/${encodeURIComponent(category)}`;
   return {
-    title: `خرید ${category} | قیمت و مشخصات | نقشیران`,
+    title: `خرید ${category} | قیمت و راهنمای انتخاب | نقشیران`,
     description,
     alternates: { canonical: url },
     openGraph: { type: "website", locale: "fa_IR", siteName: "نقشیران", title: `${category} | نقشیران`, description, url },
@@ -60,6 +62,7 @@ export default async function CategoryPage({ params }: Props) {
   const data = await load((await params).name);
   if (!data) notFound();
   const { category, items, others } = data;
+  const guide = CATEGORY_GUIDES[category];
   const available = items.filter((p) => p.stock > 0).length;
   const site = await getSiteUrl();
   const abs = (path: string) => `${site}${path}`;
@@ -69,6 +72,7 @@ export default async function CategoryPage({ params }: Props) {
       "@type": "CollectionPage",
       name: category,
       inLanguage: "fa-IR",
+      description: guide?.intro,
       mainEntity: {
         "@type": "ItemList",
         numberOfItems: items.length,
@@ -91,9 +95,31 @@ export default async function CategoryPage({ params }: Props) {
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
         <nav aria-label="مسیر" className="crumbs"><Link href="/">فروشگاه</Link><span>›</span><span className="cur">{category}</span></nav>
         <header className="panel cat-head">
-          <h1 className="nq-h">{category}</h1>
-          <p>{faNum(items.length)} مدل {category} در فروشگاه تخصصی نقشیران ({faNum(available)} مورد موجود). همه‌ی کالاها با ضمانت اصالت عرضه می‌شوند و امکان ارسال به سراسر کشور یا تحویل حضوری در اصفهان وجود دارد؛ برای راهنمایی در انتخاب مدل با کارشناسان ما تماس بگیرید.</p>
+          <h1 className="nq-h">خرید {category}</h1>
+          <p>{faNum(items.length)} مدل {category} در فروشگاه تخصصی نقشیران؛ {faNum(available)} کالا در حال حاضر موجود است. وضعیت و مشخصات هر کالا در صفحه اختصاصی آن درج شده است.</p>
         </header>
+        <section aria-label={`راهنمای انتخاب ${category}`} className="panel space-y-4 p-5 sm:p-7">
+          <h2 className="text-lg font-black">راهنمای انتخاب {category}</h2>
+          {guide ? (
+            <>
+              <p className="leading-8 text-[var(--muted)]">{guide.intro}</p>
+              <p className="leading-8 text-[var(--muted)]">{guide.detail}</p>
+              <h3 className="font-black">نکات مهم پیش از خرید</h3>
+              <ul className="list-disc space-y-2 pr-6 leading-7 text-[var(--muted)]">{guide.tips.map((tip) => <li key={tip}>{tip}</li>)}</ul>
+              <h3 className="font-black">پرسش‌های متداول</h3>
+              <div className="space-y-3">
+                {guide.faq.map(([question, answer]) => (
+                  <div key={question} className="rounded-xl border border-[var(--line)] p-4">
+                    <h4 className="font-bold">{question}</h4>
+                    <p className="mt-2 leading-7 text-[var(--muted)]">{answer}</p>
+                  </div>
+                ))}
+              </div>
+            </>
+          ) : (
+            <p className="leading-8 text-[var(--muted)]">برای انتخاب دقیق {category}، مشخصات ثبت‌شده در صفحه کالا، سازگاری با ابزارهای موجود و شرایط واقعی پروژه را بررسی کنید. در صورت ابهام درباره مدل، وضعیت یا اقلام همراه، پیش از خرید از فروشگاه راهنمایی بگیرید.</p>
+          )}
+        </section>
         <section aria-label={`کالاهای ${category}`}>
           <div className="pgrid">{items.map((p, i) => <ProductCard key={p.id} product={p} index={i} />)}</div>
         </section>
