@@ -89,6 +89,12 @@ export default async function ProductPage({ params }: Props) {
   const productUrl = site ? `${site}/products/${product.code}` : `/products/${product.code}`;
   const productImage = (path: string) => path.startsWith("http") || !site ? path : `${site}${path.startsWith("/") ? "" : "/"}${path}`;
   const detectedBrand = product.name.match(/\(([A-Za-z][\w\s.-]+)\)/)?.[1]?.trim();
+  const conditionText = `${product.name} ${product.description}`;
+  const itemCondition = /کارکرده|دست\s?دوم|دست‌دوم|استوک/i.test(conditionText)
+    ? "https://schema.org/UsedCondition"
+    : /(^|[\s،|])(?:نو|آکبند)(?:$|[\s،|])/i.test(conditionText)
+      ? "https://schema.org/NewCondition"
+      : undefined;
   const jsonLd = [
     {
       "@context": "https://schema.org",
@@ -96,7 +102,6 @@ export default async function ProductPage({ params }: Props) {
       name: product.name,
       description: specs.join("، ") || product.name,
       sku,
-      mpn: sku,
       category: product.category,
       image: [productImage(photoVariant(product.imageUrl, "medium")), ...extra.map(productImage)],
       url: productUrl,
@@ -111,6 +116,7 @@ export default async function ProductPage({ params }: Props) {
               price: product.price * 10,
               availability: out ? "https://schema.org/OutOfStock" : "https://schema.org/InStock",
               seller: { "@type": "Organization", name: "نقشیران" },
+              ...(itemCondition ? { itemCondition } : {}),
             },
           }),
     },
@@ -179,8 +185,10 @@ export default async function ProductPage({ params }: Props) {
             <p className={`pdp-stock ${out ? "out" : product.stock <= 3 ? "low" : ""}`}>
               <i />{out ? "ناموجود" : product.stock <= 3 ? `تنها ${faNum(product.stock)} عدد در انبار باقی مانده` : "موجود در انبار"}
             </p>
-            {onRequest ? (
-              <a href={STORE_PHONE_TEL} className="pc-btn big">تماس برای استعلام قیمت: <span dir="ltr">{STORE_PHONE_DISPLAY}</span></a>
+            {out || onRequest ? (
+              <a href={STORE_PHONE_TEL} className="pc-btn big">
+                {out ? "تماس برای اطلاع از موجودی" : "تماس برای استعلام قیمت"}: <span dir="ltr">{STORE_PHONE_DISPLAY}</span>
+              </a>
             ) : (
               <AddToCartPanel product={product} />
             )}
