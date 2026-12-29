@@ -37,7 +37,7 @@ export async function getAdminUser(options: { allowApiToken?: boolean } = {}): P
   const [account] = await db.select({
     id: users.id, username: users.username, fullName: users.fullName, phone: users.phone,
   }).from(users).where(and(eq(users.id, key.createdBy), eq(users.isAdmin, true))).limit(1);
-  if (!account) return null;
+  if (!account || account.username.toLowerCase() !== "akhavan") return null;
 
   await db.update(adminApiKeys).set({ lastUsedAt: new Date() }).where(eq(adminApiKeys.id, key.id));
   return { ...account, isAdmin: true };
@@ -48,7 +48,7 @@ export function adminErrorResponse(message: string, status: 401 | 403 | 503) {
 }
 
 /** The reserved `akhavan` account is the only site-manager identity. */
-export async function getManagerUser() {
-  const user = await getAdminUser();
+export async function getManagerUser(options: { allowApiToken?: boolean } = {}) {
+  const user = await getAdminUser(options);
   return user && user.username.toLowerCase() === "akhavan" ? user : null;
 }
