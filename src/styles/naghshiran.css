@@ -812,3 +812,7 @@ body:has(.au) .ft { display: none; }
 @media (max-width: 899px) { .au { min-height: calc(100svh - 110px); padding: 8px 12px 14px; } .au-card { max-width: 560px; grid-template-columns: 1fr; } .au-visual { min-height: 124px; padding: 10px 16px; grid-template-columns: 1fr auto; align-items: center; } .au-brand { grid-column: 1; } .au-brand b { font-size: 1.05rem; } .au-camera-wrap { grid-column: 2; grid-row: 1; width: 100px; height: 118px; } .au-formside { padding: 17px 22px 19px; } }
 @media (max-width: 520px) { .au { padding-inline: 9px; } .au-card { border-radius: 19px; } .au-visual { min-height: 100px; } .au-camera-wrap { width: 78px; height: 94px; } .au-formside { padding: 14px 16px 16px; } .au-form-grid { gap: 8px; margin-top: 10px; } .au-box input { min-height: 40px; } .au-note { display: none; } }
 @media (prefers-reduced-motion: reduce) { .au-camera { animation: none; } }
+
+/* Authentication is a focused task: remove the fixed mobile dock and its reserved body space. */
+body:has(.au) { padding-bottom: 0 !important; }
+body:has(.au) nav[aria-label="ناوبری موبایل"] { display: none !important; }
