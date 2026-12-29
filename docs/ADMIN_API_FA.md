@@ -100,6 +100,21 @@ Content-Type: application/json
 
 `GET /api/admin/users` فهرست کاربران را با شناسه، نام کاربری، نام، تلفن، وضعیت مدیر و تاریخ عضویت برمی‌گرداند.
 
+ساخت حساب مدیر جدید:
+
+`PUT /api/admin/users`
+
+```json
+{
+  "username": "store_operator",
+  "fullName": "اپراتور فروشگاه",
+  "phone": "09xxxxxxxxx",
+  "password": "A-Long-Unique-Password-2026"
+}
+```
+
+رمز باید حداقل ۱۲ بایت باشد. رمز خام ذخیره نمی‌شود و حساب با دسترسی مدیر ساخته می‌شود.
+
 تغییر دسترسی مدیر حساب موجود:
 
 `POST /api/admin/users`
