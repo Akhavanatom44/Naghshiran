@@ -67,6 +67,13 @@ const vazirmatn = localFont({
   display: "swap",
 });
 
+const lalezar = localFont({
+  src: "./fonts/Lalezar-arabic.woff2",
+  variable: "--font-lalezar",
+  weight: "400",
+  display: "swap",
+});
+
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
@@ -117,7 +124,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
     <html
       lang="fa"
       dir="rtl"
-      className={vazirmatn.variable}
+      className={`${vazirmatn.variable} ${lalezar.variable}`}
       suppressHydrationWarning
       data-scroll-behavior="smooth"
     >
