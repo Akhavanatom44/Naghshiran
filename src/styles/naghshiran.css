@@ -718,3 +718,44 @@ h1, h2, h3, .st h2, .nq-h, #offers-title, .ft h4, .hd-brand b {
 .store-intro h1 { margin-bottom: 3px; color: var(--ink); font-size: 1.05rem; line-height: 1.6; }
 .store-intro p { color: var(--muted); font-size: .76rem; line-height: 1.85; }
 @media (min-width: 768px) { .store-intro h1 { font-size: 1.25rem; } }
+
+
+
+/* Naghshiran admin workspace — Rose Gallery inspired, adapted to the navy/gold brand. */
+.nq-admin-shell{--nq-side:#101d35;--nq-side-soft:#1a2b49;min-height:100vh;display:grid;grid-template-columns:280px minmax(0,1fr);background:radial-gradient(ellipse at 88% 0%,color-mix(in srgb,var(--brand) 9%,transparent),transparent 38%),var(--page);color:var(--ink)}
+.nq-admin-sidebar{position:sticky;top:0;height:100vh;min-height:620px;display:flex;flex-direction:column;padding:22px 16px 16px;background:linear-gradient(165deg,var(--nq-side),#142440 68%,#1b2e4b);color:#f8fafc;box-shadow:8px 0 35px -28px rgba(0,0,0,.45);z-index:10}
+.nq-admin-brand{display:flex;align-items:center;gap:12px;padding:3px 7px 22px;border-bottom:1px solid rgba(255,255,255,.1)}
+.nq-admin-brand h1{margin:3px 0;font-size:17px;font-weight:900;color:#fff}
+.nq-admin-brand span{font-size:10px;color:#aebbd0}
+.nq-admin-eyebrow{font-size:9px;font-weight:900;letter-spacing:.14em;color:#d8bd7c}
+.nq-admin-profile{display:flex;align-items:center;gap:10px;margin:18px 2px 14px;padding:12px;border:1px solid rgba(255,255,255,.1);border-radius:15px;background:rgba(255,255,255,.055)}
+.nq-admin-avatar{display:grid;place-items:center;width:38px;height:38px;flex:0 0 38px;border-radius:12px;background:linear-gradient(135deg,#e7d19a,#b9944c);color:#17243b;font-weight:900}
+.nq-admin-profile strong,.nq-admin-profile small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nq-admin-profile strong{font-size:12px;color:#fff}.nq-admin-profile small{margin-top:3px;font-size:10px;color:#aebbd0}
+.nq-admin-online{width:8px;height:8px;margin-inline-start:auto;border-radius:50%;background:#5ed6a0;box-shadow:0 0 0 4px rgba(94,214,160,.12)}
+.nq-admin-nav{flex:1;overflow:auto;padding:2px 0;scrollbar-width:thin;scrollbar-color:#52627b transparent}
+.nq-admin-nav-group{margin:7px 0 14px}.nq-admin-nav-group>p{margin:0 10px 7px;color:#8fa1bc;font-size:10px;font-weight:800}
+.nq-admin-nav-item{position:relative;display:flex;align-items:center;gap:10px;width:100%;min-height:42px;padding:8px 11px;border-radius:11px;color:#c4cfdf;text-align:right;font-size:12px;font-weight:700;transition:background .18s,color .18s}
+.nq-admin-nav-item:hover{background:rgba(255,255,255,.07);color:#fff}
+.nq-admin-nav-item[aria-pressed=true]{background:linear-gradient(90deg,rgba(221,190,126,.13),rgba(221,190,126,.22));color:#f3d99e;box-shadow:inset -2px 0 #d8bd7c}
+.nq-admin-nav-icon{display:grid;place-items:center;width:27px;height:27px;flex:0 0 27px;border-radius:8px;background:rgba(255,255,255,.075);font-size:15px}
+.nq-admin-nav-item[aria-pressed=true] .nq-admin-nav-icon{background:rgba(216,189,124,.18)}
+.nq-admin-nav-active{width:5px;height:5px;margin-inline-start:auto;border-radius:50%;background:#e7cc91}
+.nq-admin-sidebar-footer{padding:14px 6px 0;border-top:1px solid rgba(255,255,255,.1)}
+.nq-admin-store-link{display:flex;align-items:center;justify-content:center;gap:8px;min-height:40px;border:1px solid rgba(255,255,255,.17);border-radius:11px;color:#f3d99e;font-size:11px;font-weight:800}
+.nq-admin-sidebar-footer>span{display:block;margin-top:10px;text-align:center;color:#8495ad;font-size:9px}
+.nq-admin-main{min-width:0;display:flex;flex-direction:column}
+.nq-admin-topbar{display:flex;align-items:center;justify-content:space-between;gap:18px;min-height:112px;padding:23px clamp(18px,3vw,42px);border-bottom:1px solid var(--border);background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:blur(14px)}
+.nq-admin-breadcrumb{margin-bottom:5px;color:var(--muted);font-size:10px;font-weight:700}.nq-admin-breadcrumb span{padding:0 5px;color:var(--brand)}
+.nq-admin-topbar h2{margin:0;font-size:23px;font-weight:900;color:var(--ink)}.nq-admin-topbar>div>p:last-child{margin-top:4px;color:var(--muted);font-size:11px}
+.nq-admin-top-actions{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.nq-admin-secure{display:inline-flex;align-items:center;gap:7px;padding:8px 11px;border:1px solid var(--border);border-radius:999px;color:var(--muted);font-size:10px;font-weight:800}
+.nq-admin-secure>span{width:6px;height:6px;border-radius:50%;background:#22a879;box-shadow:0 0 0 4px rgba(34,168,121,.12)}
+.nq-admin-view-store{display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border-radius:11px;background:var(--brand);color:#132039;font-size:11px;font-weight:900}
+.nq-admin-content{flex:1;padding:clamp(14px,2.5vw,32px)}
+.nq-admin-content-inner{width:100%;max-width:1500px;margin:0 auto;animation:nq-admin-enter .28s ease both}
+.nq-admin-mobile-nav{display:none}
+@keyframes nq-admin-enter{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+@media(max-width:1050px){.nq-admin-shell{grid-template-columns:235px minmax(0,1fr)}.nq-admin-sidebar{padding-inline:12px}.nq-admin-topbar h2{font-size:20px}}
+@media(max-width:760px){.nq-admin-shell{display:block;min-height:100vh}.nq-admin-sidebar{position:relative;height:auto;min-height:0;padding:12px 14px 10px}.nq-admin-brand{padding:2px 4px 12px}.nq-admin-brand h1{font-size:15px}.nq-admin-brand .logo{width:42px!important;height:42px!important}.nq-admin-profile{margin:10px 0;padding:8px 10px}.nq-admin-nav,.nq-admin-sidebar-footer{display:none}.nq-admin-topbar{min-height:0;padding:15px 16px}.nq-admin-topbar h2{font-size:18px}.nq-admin-topbar>div>p:last-child{font-size:10px}.nq-admin-top-actions{gap:6px}.nq-admin-secure{display:none}.nq-admin-view-store{padding:9px 10px;font-size:10px}.nq-admin-mobile-nav{display:flex;gap:7px;overflow-x:auto;padding:10px 13px;background:var(--surface);border-bottom:1px solid var(--border);scrollbar-width:none}.nq-admin-mobile-nav::-webkit-scrollbar{display:none}.nq-admin-mobile-nav button{flex:0 0 auto;padding:8px 11px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--muted);font-size:10px;font-weight:800;white-space:nowrap}.nq-admin-mobile-nav button[aria-pressed=true]{border-color:var(--brand);background:var(--brand-soft);color:var(--ink)}.nq-admin-content{padding:12px}}
+@media(prefers-reduced-motion:reduce){.nq-admin-content-inner{animation:none}}
