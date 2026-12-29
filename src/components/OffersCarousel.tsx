@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useRef } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import ProductCard, { type ProductForCard } from "@/components/ProductCard";
 
 /** Auto-advancing, swipeable (touch + mouse drag) horizontal product slider, RTL-safe. */
@@ -24,7 +24,7 @@ export default function OffersCarousel({ products }: { products: ProductForCard[
     goTo((index.current + dir + n) % n);
   }, [goTo, products.length]);
 
-  const syncIndex = () => {
+  const syncIndex = useCallback(() => {
     const el = track.current;
     if (!el) return;
     const right = el.getBoundingClientRect().right;
@@ -34,10 +34,21 @@ export default function OffersCarousel({ products }: { products: ProductForCard[
       if (d < bestDist) { bestDist = d; best = i; }
     });
     index.current = best;
-  };
+  }, []);
+
+  useEffect(() => {
+    if (products.length < 2) return;
+    const timer = window.setInterval(() => {
+      const el = track.current;
+      if (!el || document.hidden || drag.current.down || Date.now() < pausedUntil.current) return;
+      syncIndex();
+      goTo((index.current + 1) % products.length);
+    }, 5200);
+    return () => window.clearInterval(timer);
+  }, [goTo, products.length, syncIndex]);
 
   return (
-    <div className="offers-wrap" onMouseEnter={() => (pausedUntil.current = Date.now() + 60000)} onMouseLeave={() => (pausedUntil.current = Date.now() + 1500)}>
+    <div className="offers-wrap" onMouseEnter={() => (pausedUntil.current = Date.now() + 60000)} onMouseLeave={() => (pausedUntil.current = Date.now() + 1500)} onFocusCapture={() => (pausedUntil.current = Date.now() + 60000)} onWheel={() => (pausedUntil.current = Date.now() + 6000)}>
       <div
         ref={track}
         className="offers-track"
@@ -69,6 +80,7 @@ export default function OffersCarousel({ products }: { products: ProductForCard[
           syncIndex();
         }}
         onTouchStart={() => (pausedUntil.current = Date.now() + 6000)}
+        onTouchMove={() => (pausedUntil.current = Date.now() + 6000)}
         onScroll={() => { if (!drag.current.down && Date.now() < pausedUntil.current) syncIndex(); }}
         onClickCapture={(e) => { if (drag.current.moved > 6) { e.preventDefault(); e.stopPropagation(); drag.current.moved = 0; } }}
       >

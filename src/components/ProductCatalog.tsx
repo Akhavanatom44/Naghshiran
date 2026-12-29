@@ -114,7 +114,7 @@ export default function ProductCatalog({ products, initialQuery = "", initialCat
                 <>
                   <i className={c === ALL ? "all" : ""}>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={`${IMG}${categoryArt(c)}.webp`} alt="" width={120} height={120} loading="lazy" decoding="async" className="cc-im" />
+                    <img src={`${IMG}${categoryArt(c)}`} alt="" width={120} height={120} loading="lazy" decoding="async" className="cc-im" />
                   </i>
                   <span>{c}</span>
                 </>
@@ -127,20 +127,6 @@ export default function ProductCatalog({ products, initialQuery = "", initialCat
             })}
           </div>
         </section>
-
-        {config.promos.wide && <a href="#shop" className="promo promo-wide" aria-label="نقشیران؛ فروشگاه تجهیزات نقشه‌برداری">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={`${IMG}promo-wide.webp`} alt="نقشیران؛ فروشگاه تجهیزات نقشه‌برداری، کیفیت بالا، قیمت مناسب، پشتیبانی حرفه‌ای" loading="lazy" />
-        </a>}
-
-        <MyShelves products={products} showRecent={false} />
-
-        {shelves.map(({ c, items }) => (
-          <section key={c} className="panel cv" aria-label={c}>
-            <div className="st"><h2>{c}</h2><button type="button" className="nq-more" onClick={() => pickCategory(c)}>مشاهده همه ({faNum(countOf(c))}) ←</button></div>
-            <OffersCarousel products={items.slice(0, 8)} />
-          </section>
-        ))}
 
         <section id="shop" aria-labelledby="products-title" className="scroll-mt-36">
           <div className="shop">
@@ -198,6 +184,20 @@ export default function ProductCatalog({ products, initialQuery = "", initialCat
             </div>
           </div>
         </section>
+
+        {config.promos.wide && <a href="#shop" className="promo promo-wide" aria-label="نقشیران؛ فروشگاه تجهیزات نقشه‌برداری">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={`${IMG}promo-wide.webp`} alt="نقشیران؛ فروشگاه تجهیزات نقشه‌برداری، کیفیت بالا، قیمت مناسب، پشتیبانی حرفه‌ای" loading="lazy" />
+        </a>}
+
+        <MyShelves products={products} showRecent={false} />
+
+        {shelves.map(({ c, items }) => (
+          <section key={c} className="panel cv" aria-label={c}>
+            <div className="st"><h2>{c}</h2><button type="button" className="nq-more" onClick={() => pickCategory(c)}>مشاهده همه ({faNum(countOf(c))}) ←</button></div>
+            <OffersCarousel products={items.slice(0, 8)} />
+          </section>
+        ))}
 
         {config.promos.pair && <section className="promo-pair cv" aria-label="پیشنهادهای نقشیران">
           <a href="#shop" className="promo" aria-label="متر لیزری، دقت در هر اندازه‌گیری">{/* eslint-disable-next-line @next/next/no-img-element */}<img src={`${IMG}promo-laser.webp`} alt="متر لیزری؛ دقت در هر اندازه‌گیری" loading="lazy" /></a>
