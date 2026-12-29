@@ -93,7 +93,7 @@ test("uploaded product photos keep a public WebP thumbnail and large variant", (
   const imageUrl = readFileSync("src/lib/image-url.ts", "utf8");
   assert.ok(robots.includes("/api/product-images/"));
   assert.ok(!robots.includes("host:"));
-  assert.ok(upload.includes("image/webp"));
+  assert.ok(upload.includes("WEBP_DATA_URL"));
   assert.ok(upload.includes("version: 2"));
   assert.ok(delivery.includes('searchParams.get("size") === "small"'));
   assert.ok(variants.includes("compressProductImageVariants"));
