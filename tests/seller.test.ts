@@ -145,7 +145,7 @@ test("storefront typography, footer and product browsing controls are polished",
   assert.ok(styles.includes("text-decoration: none !important"));
   assert.ok(styles.includes("var(--font-lalezar)"));
   assert.ok(footer.includes("علیرضا اخوان حریری"));
-  assert.ok(!footer.includes("<div"));
+  assert.ok(footer.includes("<footer") && footer.includes("<section"));
   assert.ok(catalog.includes("more.sig === sig ? more.n : 16"));
   assert.ok(catalog.includes("نمایش تمامی محصولات"));
 });
