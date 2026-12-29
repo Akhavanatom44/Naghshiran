@@ -38,7 +38,11 @@ export default function AdminApiKeys() {
     } finally { setLoading(false); }
   }
 
-  useEffect(() => { void load(); }, []);
+  useEffect(() => {
+    // Initial request synchronizes the key list with the authenticated admin API.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    void load();
+  }, []);
 
   async function create(event: FormEvent) {
     event.preventDefault();
