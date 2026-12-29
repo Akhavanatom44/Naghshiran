@@ -161,7 +161,8 @@ test("admin API keys are hashed, revocable and unavailable to bearer-key managem
   assert.ok(schema.includes('sqliteTable("admin_api_keys"'));
   assert.ok(auth.includes('authorization'));
   assert.ok(auth.includes('SHA-256'));
-  assert.ok(route.includes('getAdminUser({ allowApiToken: false })'));
+  assert.ok(route.includes('getManagerUser({ allowApiToken: false })'));
+  assert.ok(auth.includes('username.toLowerCase() === "akhavan"'));
   assert.ok(route.includes("tokenHash: await hashAdminApiToken(token)"));
   assert.ok(route.includes("revokedAt: new Date()"));
   assert.ok(panel.includes('<AdminApiKeys />'));
