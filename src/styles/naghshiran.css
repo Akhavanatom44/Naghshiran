@@ -816,3 +816,7 @@ body:has(.au) .ft { display: none; }
 /* Authentication is a focused task: remove the fixed mobile dock and its reserved body space. */
 body:has(.au) { padding-bottom: 0 !important; }
 body:has(.au) nav[aria-label="ناوبری موبایل"] { display: none !important; }
+
+/* The featured-discounts track glides continuously; dragging remains native and precise. */
+.nq-offer-viewport { scroll-snap-type: none; }
+.nq-offer-item { scroll-snap-align: none; }
