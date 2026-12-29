@@ -635,3 +635,45 @@ html[data-theme="dark"] .nf-reticle span { background: #fff; }
     border-radius: 22px;
   }
 }
+
+
+/* Naghshiran storefront refinement: typography, links, header and compact footer. */
+a, a * { text-decoration: none !important; text-decoration-thickness: 0 !important; }
+body, button, input, select, textarea { font-family: var(--font-vazirmatn), sans-serif; }
+h1, h2, h3, .st h2, .nq-h, #offers-title, .ft h4, .hd-brand b {
+  font-family: var(--font-lalezar), var(--font-vazirmatn), sans-serif;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+#offers-title { font-size: 1.55rem; }
+@media (min-width:768px) { #offers-title { font-size: 1.9rem; } }
+.tb .wrap { flex-wrap: nowrap; min-height: 38px; }
+.tb a { flex: none; white-space: nowrap; direction: ltr; unicode-bidi: isolate; }
+.tb-live { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hd-main { min-width: 0; }
+.hd-actions { flex: none; }
+.hd-brand small { white-space: nowrap; }
+.ft { margin-top: 18px; content-visibility: visible; contain-intrinsic-size: auto; }
+.ft-grid { grid-template-columns: minmax(0,1.25fr) minmax(0,1fr); gap: 16px 22px; padding-block: 20px; }
+.ft h4 { margin-bottom: 8px; padding-bottom: 6px; font-size: .95rem; }
+.ft p, .ft li { font-size: .76rem; line-height: 1.8; }
+.ft-contact-list, .ft-links { gap: 5px; }
+.ft-call { height: 38px; max-width: 230px; margin-top: 8px; font-size: .82rem; }
+.ft-top { padding: 8px 12px; font-size: .76rem; }
+.ft-copy { padding-block: 9px; font-size: .68rem; }
+.ft-copy .wrap { gap: 3px; }
+.ft-creator { color: #f4c66a; font-weight: 800; }
+.ft-brand { gap: 8px; }
+.ft-brand-name { font-family: var(--font-lalezar), sans-serif; font-size: 1.3rem; }
+.ft-brand-sub { font-size: 10px; }
+.ft-description { margin-top: 6px; }
+@media (min-width: 900px) {
+  .ft-grid { grid-template-columns: 1.25fr 1fr 1fr; gap: 24px; }
+}
+@media (max-width: 639px) {
+  .ft-grid { grid-template-columns: 1fr 1fr; gap: 14px 12px; }
+  .ft-about { grid-column: 1 / -1; }
+  .ft-contact-list .ft-row { gap: 6px; }
+  .ft .ft-ic { width: 26px; height: 26px; }
+}
+@media (max-width: 380px) { .ft-grid { grid-template-columns: 1fr; } }
