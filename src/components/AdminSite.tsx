@@ -26,6 +26,7 @@ export default function AdminSite() {
       setMsg({ text: e instanceof Error ? e.message : "ارتباط برقرار نشد", bad: true });
     }
   }, []);
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- Initial admin data is fetched asynchronously from the authenticated API.
   useEffect(() => { void load(); }, [load]);
 
   const save = async (body: unknown, ok: string) => {
