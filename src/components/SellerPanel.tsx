@@ -112,7 +112,7 @@ export default function SellerPanel({ name = "" }: { name?: string }) {
           >
             <h2 className="text-lg font-black">تغییر رمز حساب مدیریت</h2>
             <p className="text-sm leading-7 text-[var(--brand-ink)]">
-              رمز اولیه ساده است. برای جلوگیری از دسترسی دیگران، همین حالا یک رمز طولانی و منحصربه‌فرد انتخاب کنید. تغییر رمز، ورودهای قبلی را باطل می‌کند.
+              برای جلوگیری از دسترسی دیگران، از یک رمز طولانی و منحصربه‌فرد استفاده کنید. تغییر رمز، ورودهای قبلی را باطل می‌کند.
             </p>
             <label className="block text-sm">
               رمز فعلی
