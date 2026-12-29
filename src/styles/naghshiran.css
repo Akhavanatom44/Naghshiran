@@ -722,7 +722,7 @@ h1, h2, h3, .st h2, .nq-h, #offers-title, .ft h4, .hd-brand b {
 
 
 /* Naghshiran admin workspace — Rose Gallery inspired, adapted to the navy/gold brand. */
-.nq-admin-shell{--nq-side:#101d35;--nq-side-soft:#1a2b49;min-height:100vh;display:grid;grid-template-columns:280px minmax(0,1fr);background:radial-gradient(ellipse at 88% 0%,color-mix(in srgb,var(--brand) 9%,transparent),transparent 38%),var(--page);color:var(--ink)}
+.nq-admin-shell{--nq-side:#101d35;--nq-side-soft:#1a2b49;min-height:100vh;display:grid;grid-template-columns:280px minmax(0,1fr);background:radial-gradient(ellipse at 88% 0%,color-mix(in srgb,var(--brand) 9%,transparent),transparent 38%),var(--bg);color:var(--ink)}
 .nq-admin-sidebar{position:sticky;top:0;height:100vh;min-height:620px;display:flex;flex-direction:column;padding:22px 16px 16px;background:linear-gradient(165deg,var(--nq-side),#142440 68%,#1b2e4b);color:#f8fafc;box-shadow:8px 0 35px -28px rgba(0,0,0,.45);z-index:10}
 .nq-admin-brand{display:flex;align-items:center;gap:12px;padding:3px 7px 22px;border-bottom:1px solid rgba(255,255,255,.1)}
 .nq-admin-brand h1{margin:3px 0;font-size:17px;font-weight:900;color:#fff}
