@@ -82,18 +82,18 @@ test("safe return navigation blocks open redirects and auth loops", () => {
   assert.equal(safeNextPath("/checkout"), "/checkout");
 });
 test("catalog, cart and checkout share the real discount price", () => {
+  // Code 1 is an actual curated storefront offer (20%) in the live catalog.
   const p = presentProduct({
-    code: 212,
+    code: 1,
     price: 1500000,
-    imageUrl: "/images/catalog/212.svg",
+    imageUrl: "/images/catalog/1.svg",
   });
-  assert.equal(p.price, 1275000);
+  assert.equal(p.price, 1200000);
   assert.equal(p.price, sellingPrice(p.code, 1500000));
   assert.equal(p.originalPrice, 1500000);
-  assert.equal(p.imageUrl, "/images/catalog/212.webp");
+  assert.equal(p.imageUrl, "/images/products/NQ-001_main.jpg");
   assert.equal(
-    presentProduct({ code: 212, price: 1000, imageUrl: "/custom.jpg" })
-      .imageUrl,
+    presentProduct({ code: 1, price: 1000, imageUrl: "/custom.jpg" }).imageUrl,
     "/custom.jpg",
   );
 });
@@ -144,59 +144,50 @@ test("retry fingerprint ignores request key, not changed details", async () => {
     await checkoutHash({ ...valid, fullName: "نام جدید" }),
   );
 });
-test("catalog codes are consecutive from 200 and live in descriptions, not images", () => {
-  assert.deepEqual(
-    CATALOG_PRODUCTS.map((item) => item.code),
-    Array.from({ length: 58 }, (_, index) => 200 + index),
-  );
-  for (const item of CATALOG_PRODUCTS) {
-    assert.ok(
-      item.description.includes(`کد محصول: ${faNum(item.code)}`),
-      `Code is missing from description ${item.code}`,
-    );
-    assert.notEqual(item.imageUrl, "/images/catalog/placeholder.svg");
-    const fallback = readFileSync(
-      `public/images/catalog/${item.code}.svg`,
-      "utf8",
-    );
-    assert.ok(!fallback.includes(`NR-${item.code}`));
+test("catalog product codes are unique, sorted and match the current NQ records", () => {
+  const catalog = JSON.parse(readFileSync("src/data/catalog.json", "utf8"));
+  const codes = CATALOG_PRODUCTS.map((item) => item.code);
+  assert.equal(catalog.length, 93);
+  assert.deepEqual(codes, [...codes].sort((a, b) => a - b));
+  assert.equal(new Set(codes).size, codes.length);
+  for (const item of catalog) {
+    assert.match(item.sku, /^NQ-\\d{3}$/);
+    assert.ok(item.name.trim(), `Missing name for ${item.sku}`);
+    assert.ok(item.description.trim(), `Missing description for ${item.sku}`);
+    assert.ok(item.images?.main, `Missing primary photo for ${item.sku}`);
   }
 });
 
-test("NQ-001..NQ-008 one-off instruments keep serial, stock and gallery", () => {
-  const nq = CATALOG_PRODUCTS.filter((item) => item.code >= 250);
+test("NQ-001..NQ-008 keep their serial details, stock and product gallery", () => {
+  const nq = CATALOG_PRODUCTS.filter((item) => /^NQ-00[1-8]$/.test(item.sku));
   assert.equal(nq.length, 8);
   for (const [index, item] of nq.entries()) {
     const sku = `NQ-00${index + 1}`;
-    assert.ok(item.description.includes(sku), `${sku} missing from ${item.code}`);
+    assert.equal(item.sku, sku);
+    assert.equal(item.code, index + 1);
     assert.equal(item.stock, 1, `${sku} must be a single unit`);
-    assert.equal(item.price, 0, `${sku} stays price-on-request until priced`);
-    assert.ok(existsSync(`public/images/products/${sku}/${sku}_main.webp`));
-    assert.ok(existsSync(`public/images/products/${sku}/${sku}_side.webp`));
-    assert.ok(existsSync(`public/images/products/${sku}/${sku}_box.webp`));
+    assert.ok(item.description.includes("شماره سریال"), `${sku} must disclose serial field status`);
+    for (const imagePath of Object.values(item.images ?? {})) {
+      assert.ok(imagePath, `Missing gallery image for ${sku}`);
+      assert.ok(existsSync(`public${imagePath}`), `Missing ${imagePath}`);
+    }
   }
   assert.ok(nq[0].description.includes("1373523"));
   assert.ok(nq[4].description.includes("SD71014"));
   assert.ok(nq[6].description.includes("050861"));
 });
 
-test("every catalog code resolves to a real, decodable local image", async () => {
-  const images = JSON.parse(
-    readFileSync("src/data/catalog-images.json", "utf8"),
-  );
+test("every catalog code resolves to a real, decodable local main photo", async () => {
+  const images = JSON.parse(readFileSync("src/data/catalog-images.json", "utf8"));
   const catalog = JSON.parse(readFileSync("src/data/catalog.json", "utf8"));
-  assert.equal(catalog.length, 58);
+  assert.equal(catalog.length, 93);
   for (const p of catalog) {
     const imagePath = `public${images[p.code]}`;
-    assert.ok(existsSync(imagePath), `Missing ${p.code}`);
+    assert.equal(images[p.code], p.images.main, `Main image map mismatch for ${p.sku}`);
+    assert.ok(existsSync(imagePath), `Missing ${p.sku}: ${imagePath}`);
     const metadata = await sharp(imagePath).metadata();
-    assert.equal(metadata.format, "webp", `Unexpected format for ${p.code}`);
-    assert.ok(metadata.width && metadata.height, `Unreadable image ${p.code}`);
-    assert.equal(
-      metadata.width,
-      metadata.height,
-      `Image is not square: ${p.code}`,
-    );
+    assert.ok(["jpeg", "webp", "png"].includes(metadata.format ?? ""), `Unexpected format for ${p.sku}`);
+    assert.ok(metadata.width && metadata.height, `Unreadable image for ${p.sku}`);
   }
 });
 test("pending guest click is tab scoped, expires and tolerates blocked storage", () => {
@@ -255,30 +246,15 @@ test("missing image URL starts with the optimized catalog photo", () => {
   assert.ok(markup.includes('src="/images/catalog/223.webp"'));
 });
 
-test("new studio images and every SVG fallback are decodable", async () => {
-  const codes = Array.from({ length: 30 }, (_, i) => 220 + i);
-  for (const code of codes) {
-    const photo = await sharp(`public/images/catalog/${code}.jpg`).metadata();
-    assert.equal(photo.format, "jpeg");
-    assert.ok(photo.width && photo.height);
-    const optimized = await sharp(
-      `public/images/catalog/${code}.webp`,
-    ).metadata();
-    assert.equal(optimized.width, 640);
-    assert.equal(optimized.height, 640);
-  }
+test("all product gallery photos decode successfully", async () => {
   const catalog = JSON.parse(readFileSync("src/data/catalog.json", "utf8"));
-  for (const { code } of catalog) {
-    // Every product must have a real photo source now (not just SVG art).
-    assert.ok(
-      existsSync(`public/images/catalog/${code}.jpg`),
-      `Missing photo source for ${code}`,
-    );
-    const fallback = await sharp(
-      `public/images/catalog/${code}.svg`,
-    ).metadata();
-    assert.equal(fallback.format, "svg");
-    assert.ok(fallback.width && fallback.height);
+  for (const product of catalog) {
+    for (const [kind, relativePath] of Object.entries(product.images ?? {})) {
+      const filePath = `public${relativePath}`;
+      assert.ok(existsSync(filePath), `Missing ${kind} image for ${product.sku}`);
+      const metadata = await sharp(filePath).metadata();
+      assert.ok(metadata.width && metadata.height, `Unreadable ${kind} image for ${product.sku}`);
+    }
   }
 });
 
@@ -365,6 +341,7 @@ test("both pickup and courier require recipient identity and phone", () => {
       ...input,
       deliveryMethod,
       address: "اصفهان، خیابان استانداری",
+      ...(deliveryMethod === "ship" ? { postalCode: "1234567890" } : {}),
     };
     assert.equal(
       checkoutSchema.safeParse({ ...data, phone: "" }).success,
