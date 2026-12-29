@@ -15,24 +15,56 @@ import Analytics from "@/components/Analytics";
 import ComparePill from "@/components/ComparePill";
 import ContactFab from "@/components/ContactFab";
 import { CATALOG_PRODUCTS } from "@/data/catalog";
+import { getDb } from "@/db";
+import { products } from "@/db/schema";
+import { eq, asc } from "drizzle-orm";
 import { getSiteConfig } from "@/lib/site-config-server";
 import { categoryRank } from "@/lib/category-order";
 import { getSiteUrl } from "@/lib/site-url";
 
-const NAV_CATEGORIES = Object.values(
-  CATALOG_PRODUCTS.reduce<Record<string, { name: string; count: number; code: number; imageUrl: string; stock: number }>>((acc, p) => {
-    const cur = acc[p.category];
-    if (!cur) acc[p.category] = { name: p.category, count: 1, code: p.code, imageUrl: p.imageUrl, stock: p.stock };
-    else {
-      cur.count += 1;
-      // Prefer an in-stock product as the category picture.
-      if (cur.stock <= 0 && p.stock > 0) Object.assign(cur, { code: p.code, imageUrl: p.imageUrl, stock: p.stock });
+type NavCategory = { name: string; count: number; code: number; imageUrl: string };
+
+async function getNavCategories(): Promise<NavCategory[]> {
+  const group = (rows: Array<{ name: string; code: number; imageUrl: string; stock: number }>) => {
+    const grouped = new Map<string, NavCategory & { stock: number }>();
+    for (const product of rows) {
+      const current = grouped.get(product.name);
+      if (!current) grouped.set(product.name, {
+        name: product.name, count: 1, code: product.code,
+        imageUrl: product.imageUrl, stock: product.stock,
+      });
+      else {
+        current.count += 1;
+        if (current.stock <= 0 && product.stock > 0) {
+          current.code = product.code;
+          current.imageUrl = product.imageUrl;
+          current.stock = product.stock;
+        }
+      }
     }
-    return acc;
-  }, {}),
-)
-  .map(({ name, count, code, imageUrl }) => ({ name, count, code, imageUrl }))
-  .sort((a, b) => categoryRank(a.name) - categoryRank(b.name));
+    return [...grouped.values()]
+      .map((category) => ({ name: category.name, count: category.count, code: category.code, imageUrl: category.imageUrl }))
+      .sort((a, b) => categoryRank(a.name) - categoryRank(b.name));
+  };
+
+  try {
+    const db = await getDb();
+    const rows = await db.select({
+      name: products.category,
+      code: products.code,
+      imageUrl: products.imageUrl,
+      stock: products.stock,
+    }).from(products)
+      .where(eq(products.isActive, true))
+      .orderBy(asc(products.code));
+    return group(rows);
+  } catch (error) {
+    console.warn("[navigation] D1 unavailable; using built-in category catalog", error);
+    return group(CATALOG_PRODUCTS.map((p) => ({
+      name: p.category, code: p.code, imageUrl: p.imageUrl, stock: p.stock,
+    })));
+  }
+}
 
 /* Self-hosted Vazirmatn (variable weight 100–900) — served from our own
    origin so mobile visitors never wait on a third-party font CDN. */
@@ -58,7 +90,6 @@ export async function generateMetadata(): Promise<Metadata> {
   const description = config.seo.description || DESCRIPTION;
   return {
     ...(site ? { metadataBase: new URL(site) } : {}),
-    alternates: { canonical: "/" },
     title: { default: "نقشیران | فروشگاه تخصصی تجهیزات نقشه‌برداری در اصفهان", template: "%s" },
     description,
     applicationName: "نقشیران",
@@ -82,7 +113,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export const dynamic = "force-dynamic";
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
-  const siteConfig = await getSiteConfig();
+  const [siteConfig, navCategories] = await Promise.all([getSiteConfig(), getNavCategories()]);
   return (
     <html
       lang="fa"
@@ -97,9 +128,9 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
       <body className="relative min-h-dvh bg-[var(--bg)] font-[family-name:var(--font-vazirmatn)] text-[var(--ink)] antialiased">
         <AuthProvider>
           <CartProvider>
-            <Navbar categories={NAV_CATEGORIES} announcement={siteConfig.announcement} />
+            <Navbar categories={navCategories} announcement={siteConfig.announcement} />
             <div className="min-h-[70vh]">{children}</div>
-            <Footer categories={NAV_CATEGORIES} />
+            <Footer categories={navCategories} />
             <MobileNav />
             <CartSummaryBar />
             <BackToTop />
