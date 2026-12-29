@@ -21,6 +21,8 @@
 - `GET/POST /api/admin/site-config` — تنظیمات بنر، نوار تخفیف و ظاهر سایت.
 - `GET/POST /api/admin/pricing` — ابزارهای قیمت‌گذاری گروهی.
 - `GET /api/admin/audit` — رویدادهای امنیتی.
+- `GET/POST /api/admin/messages` — دریافت پیام‌ها و ارسال پیام به مشتری.
+- `POST /api/admin/images` — بارگذاری تصویر محصول و دریافت شناسه تصویر.
 - `POST /api/admin/password` — تغییر رمز مدیر با نشست مرورگر.
 - `GET/POST/DELETE /api/admin/api-keys` — مدیریت کلیدها؛ فقط با نشست مرورگر.
 
