@@ -7,6 +7,9 @@ initOpenNextCloudflareForDev();
 
 const nextConfig: NextConfig = {
   allowedDevOrigins: ["*.e2b.app", "127.0.0.1", "localhost"],
+  // Prevent Next.js from streaming metadata into the body for crawlers.
+  // Search engines receive complete title/description/canonical tags in <head>.
+  htmlLimitedBots: /.*/,
   async headers() {
     return [
       {
