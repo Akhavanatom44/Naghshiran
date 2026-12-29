@@ -75,6 +75,8 @@ const SCHEMA_STATEMENTS: string[] = [
   `CREATE UNIQUE INDEX IF NOT EXISTS users_username_unique ON users(username)`,
   `CREATE UNIQUE INDEX IF NOT EXISTS products_code_unique ON products(code)`,
   `CREATE TABLE IF NOT EXISTS app_settings (key TEXT PRIMARY KEY NOT NULL, value TEXT NOT NULL)`,
+  `CREATE TABLE IF NOT EXISTS admin_api_keys (id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, created_by INTEGER NOT NULL, label TEXT NOT NULL, token_hash TEXT NOT NULL UNIQUE, token_prefix TEXT NOT NULL, created_at INTEGER NOT NULL DEFAULT ${NOW_MS}, last_used_at INTEGER, expires_at INTEGER, revoked_at INTEGER, FOREIGN KEY (created_by) REFERENCES users(id))`,
+  `CREATE INDEX IF NOT EXISTS admin_api_keys_created_by_idx ON admin_api_keys(created_by, id)`,
 ];
 
 // Remembered per Worker isolate so the checks run once, not on every request.
