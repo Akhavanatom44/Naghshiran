@@ -30,7 +30,7 @@ const TABS: { key: Tab; label: string }[] = [
   { key: "api", label: "دسترسی API" },
 ];
 
-export default function SellerPanel({ name = "" }: { name?: string }) {
+export default function SellerPanel({ name = "", isManager = false }: { name?: string; isManager?: boolean }) {
   const [tab, setTab] = useState<Tab>("orders");
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
@@ -50,7 +50,7 @@ export default function SellerPanel({ name = "" }: { name?: string }) {
             <Link href="/" className="btn-outline rounded-xl px-3.5 py-2.5 text-xs font-bold">مشاهده فروشگاه</Link>
           </div>
           <nav aria-label="بخش‌های پنل مدیریت" className="mt-5 flex gap-1 overflow-x-auto pb-2">
-            {TABS.map(({ key, label }) => (
+            {TABS.filter(({ key }) => key !== "api" || isManager).map(({ key, label }) => (
               <button
                 key={key}
                 type="button"
@@ -74,7 +74,7 @@ export default function SellerPanel({ name = "" }: { name?: string }) {
       {tab === "users" && <AdminUsers />}
       {tab === "backup" && <AdminBackup canRestore />}
       {tab === "audit" && <AdminAudit />}
-      {tab === "api" && <AdminApiKeys />}
+      {tab === "api" && isManager && <AdminApiKeys />}
       {tab === "security" && (
         <main className="mx-auto max-w-xl px-4 py-8">
           <form
