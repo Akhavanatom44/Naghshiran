@@ -820,3 +820,6 @@ body:has(.au) nav[aria-label="ناوبری موبایل"] { display: none !impor
 /* The featured-discounts track glides continuously; dragging remains native and precise. */
 .nq-offer-viewport { scroll-snap-type: none; }
 .nq-offer-item { scroll-snap-align: none; }
+
+/* requestAnimationFrame drives the marquee; avoid per-frame smooth-scroll easing. */
+.nq-offer-viewport { scroll-behavior: auto !important; }
