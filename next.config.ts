@@ -7,10 +7,9 @@ initOpenNextCloudflareForDev();
 
 const nextConfig: NextConfig = {
   allowedDevOrigins: ["*.e2b.app", "127.0.0.1", "localhost"],
-  // Ensure crawler metadata is emitted in the initial document head rather
-  // than streamed after the body. This also makes notFound() responses easier
-  // for crawlers to classify as real 404s.
-  htmlLimitedBots: /.*/,
+  // Keep Next.js's built-in HTML-limited bot detection. Googlebot can process
+  // streamed metadata; blocking every user agent here would unnecessarily
+  // delay the first byte for visitors and crawlers alike.
   async headers() {
     return [
       {
