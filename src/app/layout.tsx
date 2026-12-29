@@ -78,7 +78,7 @@ async function getNavCategories(): Promise<NavCategory[]> {
       }
     }
     return [...grouped.values()]
-      .map(({ stock: _stock, ...category }) => category)
+      .map((category) => ({ name: category.name, count: category.count, code: category.code, imageUrl: category.imageUrl }))
       .sort((a, b) => categoryRank(a.name) - categoryRank(b.name));
   }
 }
