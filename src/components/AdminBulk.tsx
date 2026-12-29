@@ -61,6 +61,7 @@ export default function AdminBulk() {
       setLoaded(true);
     }
   }, []);
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- Initial admin data is fetched asynchronously from the authenticated API.
   useEffect(() => { void load(); }, [load]);
 
   const categories = useMemo(() => [...new Set(rows.map((r) => r.category).filter(Boolean))], [rows]);
