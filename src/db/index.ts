@@ -39,7 +39,7 @@ const CATALOG_VERSION_KEY = "catalog_data_version";
  * secret is configured; no default manager password is embedded in the app.
  */
 async function ensureInitialAdmin(database: D1Database) {
-  // Rename the existing reserved manager account without changing its password or related records.
+  // Rename the reserved manager account without changing its password or related records.
   await database.prepare(`UPDATE users SET username = ?
     WHERE lower(username) = 'admin' AND is_admin = 1
       AND NOT EXISTS (SELECT 1 FROM users AS other WHERE lower(other.username) = ? AND other.id <> users.id)`)
@@ -47,30 +47,33 @@ async function ensureInitialAdmin(database: D1Database) {
 
   const password = runtimeEnv("ADMIN_INITIAL_PASSWORD");
   if (!password) return;
-
   const bytes = new TextEncoder().encode(password).length;
   if (bytes < 12 || bytes > 72) {
     console.warn("[admin] ADMIN_INITIAL_PASSWORD must be 12–72 UTF-8 bytes; bootstrap skipped.");
     return;
   }
 
-  const existing = await database
-    .prepare("SELECT password_hash, is_admin FROM users WHERE username = ?")
-    .bind(ADMIN_USERNAME)
-    .first<{ password_hash: string; is_admin: number }>();
+  // Apply the configured bootstrap password once, including to an existing
+  // manager account. The marker prevents every later request from resetting it.
+  const marker = await database.prepare("SELECT value FROM app_settings WHERE key = ?")
+    .bind("admin_initial_password_applied").first<{ value: string }>();
+  if (marker?.value === "v1") return;
+
+  const existing = await database.prepare("SELECT id, is_admin FROM users WHERE username = ?")
+    .bind(ADMIN_USERNAME).first<{ id: number; is_admin: number }>();
+  const passwordHash = await bcrypt.hash(password, 12);
   if (!existing) {
-    const passwordHash = await bcrypt.hash(password, 12);
-    await database
-      .prepare("INSERT INTO users (username, password_hash, full_name, is_admin, session_version) VALUES (?, ?, ?, 1, 1) ON CONFLICT(username) DO NOTHING")
-      .bind(ADMIN_USERNAME, passwordHash, "مدیر فروشگاه")
-      .run();
-  } else if (existing.is_admin === 1 && existing.password_hash === LEGACY_ADMIN_PASSWORD_HASH) {
-    const passwordHash = await bcrypt.hash(password, 12);
-    await database
-      .prepare("UPDATE users SET password_hash = ?, session_version = session_version + 1 WHERE username = ? AND is_admin = 1 AND password_hash = ?")
-      .bind(passwordHash, ADMIN_USERNAME, LEGACY_ADMIN_PASSWORD_HASH)
-      .run();
+    await database.prepare("INSERT INTO users (username, password_hash, full_name, is_admin, session_version) VALUES (?, ?, ?, 1, 1) ON CONFLICT(username) DO NOTHING")
+      .bind(ADMIN_USERNAME, passwordHash, "مدیر نقشیران").run();
+  } else if (existing.is_admin === 1) {
+    await database.prepare("UPDATE users SET password_hash = ?, session_version = session_version + 1 WHERE id = ? AND is_admin = 1")
+      .bind(passwordHash, existing.id).run();
+  } else {
+    console.error("[admin] Reserved manager username is already owned by a non-admin account; bootstrap skipped.");
+    return;
   }
+  await database.prepare("INSERT INTO app_settings (key, value) VALUES (?, 'v1') ON CONFLICT(key) DO UPDATE SET value = excluded.value")
+    .bind("admin_initial_password_applied").run();
 }
 
 const SCHEMA_STATEMENTS: string[] = [
