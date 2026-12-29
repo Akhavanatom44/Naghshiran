@@ -6,15 +6,15 @@ import { photoVariant } from "@/lib/image-url";
 
 export const dynamic = "force-dynamic";
 
-/** Served at /sitemap.xml — always in sync with the products currently visible in the shop. */
+/** Served at /sitemap.xml; categories and products follow active D1 inventory. */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const site = await getSiteUrl();
-  if (!site) return [];
-
   let rows: { code: number; category: string; at: number; imageUrl: string }[] = [];
   try {
     const db = await getRawDb();
-    const res = await db.prepare("SELECT code, category, updated_at AS at, image_url AS imageUrl FROM products WHERE is_active = 1 ORDER BY code").all<{ code: number; category: string; at: number }>();
+    const res = await db.prepare(
+      "SELECT code, category, updated_at AS at, image_url AS imageUrl FROM products WHERE is_active = 1 ORDER BY code",
+    ).all<{ code: number; category: string; at: number; imageUrl: string }>();
     // An intentionally empty database must not advertise fallback URLs that render 404.
     rows = res.results ?? [];
   } catch {
@@ -30,14 +30,20 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     return undefined;
   };
   const categories = [...new Set(rows.map((r) => r.category).filter(Boolean))];
-  return [
+  const staticPages: MetadataRoute.Sitemap = [
     { url: `${site}/`, changeFrequency: "daily", priority: 1 },
-    ...categories.map((c) => ({ url: `${site}/category/${encodeURIComponent(c)}`, changeFrequency: "daily" as const, priority: 0.9 })),
+    { url: `${site}/about`, changeFrequency: "monthly", priority: 0.4 },
+    { url: `${site}/contact`, changeFrequency: "monthly", priority: 0.5 },
+    { url: `${site}/shipping-and-warranty`, changeFrequency: "monthly", priority: 0.4 },
+  ];
+  return [
+    ...staticPages,
+    ...categories.map((c) => ({ url: `${site}/category/${encodeURIComponent(c)}`, changeFrequency: "weekly" as const, priority: 0.8 })),
     ...rows.map((p) => ({
       url: `${site}/products/${p.code}`,
       ...(Number(p.at) > 0 ? { lastModified: new Date(Number(p.at)) } : {}),
       changeFrequency: "weekly" as const,
-      priority: 0.8,
+      priority: 0.7,
       images: image(p.imageUrl),
     })),
   ];
