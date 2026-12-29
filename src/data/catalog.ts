@@ -4,6 +4,16 @@ import { displayCode } from "@/lib/format";
 
 const IMAGE_BY_CODE: Record<string, string> = catalogImages;
 
+/** Additional, actually supplied gallery photos for each product code. */
+export const CATALOG_GALLERY_IMAGES: Record<number, string[]> = Object.fromEntries(
+  rawCatalog.map((product) => [
+    product.code,
+    Object.values(product.images ?? {}).filter(
+      (path) => typeof path === "string" && path !== product.images?.main,
+    ),
+  ]),
+);
+
 /** Optimized product photo when available, otherwise the local catalog illustration. */
 export const CATALOG_PLACEHOLDER_IMAGE = "/images/catalog/placeholder.svg";
 
