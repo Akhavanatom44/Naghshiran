@@ -21,7 +21,7 @@ async function readCategoryParts() {
       chunks.push(await readFile(resolve(assetDir, prefix + ".b64"), "utf8"));
     }
   }
-  return chunks.join("").replace(/\\s+/g, "");
+  return chunks.join("").replace(/\s+/g, "");
 }
 
 await mkdir(brandDir, { recursive: true });
