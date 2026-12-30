@@ -6,13 +6,22 @@ const assetDir = resolve("scripts/assets");
 const publicDir = resolve("public");
 const brandDir = resolve("public/images/nq");
 
-async function readBase64Parts(prefix, count) {
-  const parts = await Promise.all(
-    Array.from({ length: count }, (_, index) =>
-      readFile(resolve(assetDir, `${prefix}-${String(index).padStart(2, "0")}.b64`), "utf8"),
-    ),
-  );
-  return parts.join("").replace(/\\s+/g, "");
+async function readCategoryParts() {
+  const chunks = [];
+  for (let index = 0; index < 8; index += 1) {
+    const prefix = "category-sheet-" + String(index).padStart(2, "0");
+    if (index === 5) {
+      const subparts = await Promise.all(
+        Array.from({ length: 8 }, (_, part) =>
+          readFile(resolve(assetDir, prefix + "-" + part + ".b64"), "utf8"),
+        ),
+      );
+      chunks.push(subparts.join(""));
+    } else {
+      chunks.push(await readFile(resolve(assetDir, prefix + ".b64"), "utf8"));
+    }
+  }
+  return chunks.join("").replace(/\\s+/g, "");
 }
 
 await mkdir(brandDir, { recursive: true });
@@ -24,7 +33,7 @@ await mkdir(publicDir, { recursive: true });
  * and reconstruct it here during prebuild. Each tile remains a real raster
  * photograph; no SVG illustrations or remote image services are involved.
  */
-const categoryBase64 = await readBase64Parts("category-sheet", 8);
+const categoryBase64 = await readCategoryParts();
 if (categoryBase64.length !== 30432) {
   throw new Error(`Category photo data is incomplete: expected 30432 base64 chars, got ${categoryBase64.length}.`);
 }
