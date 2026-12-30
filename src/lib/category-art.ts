@@ -14,7 +14,7 @@ export type CategoryArtPosition = {
  * Coordinates are zero-based in a 4-column × 3-row sprite.
  */
 export function categoryArt(name: string): CategoryArtPosition {
-  const n = normalizeSearch(name).replace(/\\s+/g, "");
+  const n = normalizeSearch(name).replace(/\s+/g, "");
   const has = (re: RegExp) => re.test(n);
   if (name === ALL_CATEGORIES || has(/توتالاستیشن|دوربیننقشه/)) return { column: 0, row: 0, alt: "دوربین توتال استیشن نقشه‌برداری" };
   if (has(/تئودولیت|تیودولیت/)) return { column: 1, row: 0, alt: "تئودولیت نقشه‌برداری" };
