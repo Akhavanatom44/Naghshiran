@@ -2,23 +2,26 @@ import { normalizeSearch } from "@/lib/search";
 
 export const ALL_CATEGORIES = "همه محصولات";
 
-/** Unique, transparent vector artwork for every storefront category. */
+/**
+ * Raster product photography for the category badges.
+ * All images are existing self-hosted files under /public/images/nq.
+ * The category tile clips them to a consistent circular frame in CSS.
+ */
 export function categoryArt(name: string): string {
   const n = normalizeSearch(name);
   const has = (re: RegExp) => re.test(n);
-  if (name === ALL_CATEGORIES) return "cat-all.svg";
-  if (has(/توتال|دوربین/)) return "cat-totalstation.svg";
-  if (has(/تئودولیت|تیودولیت/)) return "cat-theodolite.svg";
-  if (has(/ترازیاب|نیوو|level/)) return "cat-level.svg";
-  if (has(/سهپایه|پایه/)) return "cat-tripod.svg";
-  if (has(/شاخص|جالون|شاقول|منشور/)) return "cat-staff.svg";
-  if (has(/متر\s*چرخدار|چرخدار/)) return "cat-measuring-wheel.svg";
-  if (has(/متر\s*لیزری|اندازه\s*گیری/)) return "cat-laser-meter.svg";
-  if (has(/gnss|gps|جیپیاس|گیرنده|ماهواره|ژئودز/)) return "cat-gnss.svg";
-  if (has(/بیسیم|رادیو|کنترلر|دستی/)) return "cat-radio.svg";
-  if (has(/خطتراز|لیزری/)) return "cat-laser-level.svg";
-  if (has(/هدف|تارگت/)) return "cat-target.svg";
-  if (has(/پهپاد|drone/)) return "cat-equipment.svg";
-  if (has(/کیف|باتری|شارژ|جعبه/)) return "cat-equipment.svg";
-  return "cat-equipment.svg";
+  if (name === ALL_CATEGORIES) return "p-totalstation.webp";
+  if (has(/توتال|دوربین/)) return "p-totalstation.webp";
+  if (has(/تئودولیت|تیودولیت/)) return "p-totalstation.webp";
+  if (has(/ترازیاب|نیوو|level/)) return "p-rotary.webp";
+  if (has(/سهپایه|پایه/)) return "p-tripod.webp";
+  if (has(/شاخص|جالون|شاقول|منشور|هدف|تارگت/)) return "i-target.webp";
+  if (has(/متر\s*چرخدار|چرخدار/)) return "p-handheld.webp";
+  if (has(/متر\s*لیزری|اندازه\s*گیری/)) return "p-handheld.webp";
+  if (has(/gnss|gps|جیپیاس|گیرنده|ماهواره|ژئودز/)) return "p-gnss.webp";
+  if (has(/بیسیم|رادیو|کنترلر|دستی/)) return "p-handheld.webp";
+  if (has(/خطتراز|لیزری/)) return "p-rotary.webp";
+  if (has(/پهپاد|drone/)) return "p-drone.webp";
+  if (has(/کیف|باتری|شارژ|جعبه/)) return "i-case.webp";
+  return "p-totalstation.webp";
 }
