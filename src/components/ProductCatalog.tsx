@@ -119,8 +119,8 @@ export default function ProductCatalog({ products, initialQuery = "", initialCat
                       <img
                         src={`${IMG}category-sheet.webp`}
                         alt={art.alt}
-                        width={576}
-                        height={432}
+                        width={400}
+                        height={300}
                         loading="lazy"
                         decoding="async"
                         className="cc-im"
