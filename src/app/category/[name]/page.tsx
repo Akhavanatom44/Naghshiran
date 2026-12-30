@@ -48,13 +48,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const guide = CATEGORY_GUIDES[category];
   const prices = items.filter((p) => p.price > 0).map((p) => p.price);
   const from = prices.length ? ` شروع قیمت از ${faNum(Math.min(...prices))} تومان.` : "";
-  const description = `${guide?.intro ?? `خرید ${category} از فروشگاه نقشیران.`} ${from} ارسال به سراسر کشور و تحویل حضوری در اصفهان.`.slice(0, 300);
+  const rawDescription = `${guide?.intro ?? `خرید ${category} از فروشگاه نقشیران.`} ${from} ارسال به سراسر کشور و تحویل حضوری در اصفهان.`;\n  const description = rawDescription.length <= 155 ? rawDescription : `${rawDescription.slice(0, 152).replace(/\\s+\\S*$/, "").trim()}…`;
   const url = `/category/${encodeURIComponent(category)}`;
   return {
     title: `خرید ${category} | قیمت و راهنمای انتخاب | نقشیران`,
     description,
     alternates: { canonical: url },
-    openGraph: { type: "website", locale: "fa_IR", siteName: "نقشیران", title: `${category} | نقشیران`, description, url },
+    openGraph: { type: "website", locale: "fa_IR", siteName: "نقشیران", title: `خرید ${category} | نقشیران`, description, url, images: items[0]?.imageUrl ? [{ url: items[0].imageUrl, alt: `تجهیزات دسته ${category}` }] : undefined },\n    twitter: { card: "summary_large_image", title: `خرید ${category} | نقشیران`, description, images: items[0]?.imageUrl ? [items[0].imageUrl] : undefined },
   };
 }
 
