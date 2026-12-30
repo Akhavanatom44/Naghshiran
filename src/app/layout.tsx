@@ -98,9 +98,9 @@ export async function generateMetadata(): Promise<Metadata> {
     robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 } },
     ...(config.seo.googleVerification ? { verification: { google: config.seo.googleVerification } } : {}),
     icons: {
-      icon: [{ url: "/images/nq/login-totalstation.png", type: "image/png" }],
-      shortcut: "/images/nq/login-totalstation.png",
-      apple: "/images/nq/login-totalstation.png",
+      icon: [{ url: "/favicon.ico", type: "image/x-icon" }],
+      shortcut: "/favicon.ico",
+      apple: "/apple-touch-icon.png",
     },
     manifest: "/manifest.webmanifest",
     openGraph: {

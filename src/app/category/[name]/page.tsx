@@ -55,7 +55,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: `خرید ${category} | قیمت و راهنمای انتخاب | نقشیران`,
     description,
     alternates: { canonical: url },
-    openGraph: { type: "website", locale: "fa_IR", siteName: "نقشیران", title: `خرید ${category} | نقشیران`, description, url, images: items[0]?.imageUrl ? [{ url: items[0].imageUrl, alt: `تجهیزات دسته ${category}` }] : undefined },\n    twitter: { card: "summary_large_image", title: `خرید ${category} | نقشیران`, description, images: items[0]?.imageUrl ? [items[0].imageUrl] : undefined },
+    openGraph: { type: "website", locale: "fa_IR", siteName: "نقشیران", title: `خرید ${category} | نقشیران`, description, url, images: items[0]?.imageUrl ? [{ url: items[0].imageUrl, alt: `تجهیزات دسته ${category}` }] : undefined },
+    twitter: { card: "summary_large_image", title: `خرید ${category} | نقشیران`, description, images: items[0]?.imageUrl ? [items[0].imageUrl] : undefined },
   };
 }
 

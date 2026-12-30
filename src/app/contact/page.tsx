@@ -4,9 +4,10 @@ import { STORE_ADDRESS, STORE_PHONE_DISPLAY, STORE_PHONE_TEL } from "@/lib/forma
 
 export const metadata: Metadata = {
   title: "تماس با نقشیران | آدرس و تلفن فروشگاه اصفهان",
-  description: "اطلاعات تماس فروشگاه تجهیزات نقشه‌برداری نقشیران در اصفهان، نشانی خیابان استانداری و شماره تلفن پاسخ‌گویی.",
+  description: "برای استعلام قیمت و موجودی تجهیزات نقشه‌برداری، دریافت مشاوره و هماهنگی تحویل حضوری با فروشگاه نقشیران در اصفهان تماس بگیرید.",
   alternates: { canonical: "/contact" },
-  openGraph: { type: "website", locale: "fa_IR", siteName: "نقشیران", title: "تماس با نقشیران", description: "آدرس و شماره تماس فروشگاه نقشیران در اصفهان.", url: "/contact" },\n  twitter: { card: "summary", title: "تماس با نقشیران | آدرس و تلفن فروشگاه", description: "راه‌های ارتباط با فروشگاه تجهیزات نقشه‌برداری نقشیران در اصفهان." },
+  openGraph: { type: "website", locale: "fa_IR", siteName: "نقشیران", title: "تماس با نقشیران", description: "آدرس و شماره تماس فروشگاه نقشیران در اصفهان.", url: "/contact" },
+  twitter: { card: "summary", title: "تماس با نقشیران | آدرس و تلفن فروشگاه", description: "راه‌های ارتباط با فروشگاه تجهیزات نقشه‌برداری نقشیران در اصفهان." },
 };
 
 const NESHAN_URL = "https://neshan.org/maps/places/2f8ec7a8219f1a8d776216c6d7b05004";

@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { getRawDb } from "@/db";
 import { CATALOG_PRODUCTS } from "@/data/catalog";
+import { GUIDE_ARTICLES } from "@/data/guides";
 import { getSiteUrl } from "@/lib/site-url";
 import { photoVariant } from "@/lib/image-url";
 
@@ -39,7 +40,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${site}/terms`, changeFrequency: "yearly", priority: 0.2 },
     { url: `${site}/privacy`, changeFrequency: "yearly", priority: 0.2 },
     { url: `${site}/guides`, changeFrequency: "weekly", priority: 0.7 },
-    ...[ "used-total-station-buying-guide", "level-vs-theodolite", "check-auto-level", "choose-laser-distance-meter", "handheld-gps-vs-multifrequency-gnss" ].map((slug) => ({ url: `${site}/guides/${slug}`, changeFrequency: "monthly" as const, priority: 0.65 })),
+    ...GUIDE_ARTICLES.map((article) => ({
+      url: `${site}/guides/${article.slug}`,
+      changeFrequency: "monthly" as const,
+      priority: 0.65,
+    })),
   ];
   return [
     ...staticPages,
