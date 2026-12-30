@@ -5,11 +5,11 @@ import ProductImage from "@/components/ProductImage";
 import { photoVariant } from "@/lib/image-url";
 
 /** Small thumbnail that falls back to the original file when the generated small copy does not exist. */
-function Thumb({ src }: { src: string }) {
+function Thumb({ src, alt }: { src: string; alt: string }) {
   const small = photoVariant(src, "thumb");
   const [url, setUrl] = useState(small);
   // eslint-disable-next-line @next/next/no-img-element
-  return <img src={url} alt="" width={120} height={120} loading="lazy" decoding="async" onError={() => url !== src && setUrl(src)} />;
+  return <img src={url} alt={alt} width={120} height={120} loading="lazy" decoding="async" onError={() => url !== src && setUrl(src)} />;
 }
 
 /**
@@ -53,8 +53,8 @@ export default function ProductGallery({ code, name, imageUrl, extra = [] }: { c
       {shots.length > 1 && (
         <div className="gal-th" role="tablist" aria-label="تصاویر محصول">
           {shots.map((u, i) => (
-            <button key={u} type="button" role="tab" aria-selected={i === active} aria-label={`تصویر ${i + 1}`} className={i === active ? "is-on" : ""} onClick={() => setActive(i)}>
-              <Thumb src={u} />
+            <button key={u} type="button" role="tab" aria-selected={i === active} aria-label={`${name} — تصویر ${i + 1}`} className={i === active ? "is-on" : ""} onClick={() => setActive(i)}>
+              <Thumb src={u} alt={`${name} — تصویر ${i + 1}`} />
             </button>
           ))}
         </div>

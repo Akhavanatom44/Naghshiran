@@ -12,6 +12,7 @@ const quick: [string, string][] = [
   ["/contact", "تماس با ما"],
   ["/shipping-and-warranty", "ارسال و ضمانت"],
   ["/faq", "پرسش‌های متداول"],
+  ["/guides", "راهنما و مقالات"],
   ["/terms", "قوانین و شرایط"],
   ["/privacy", "حریم خصوصی"],
 ];
