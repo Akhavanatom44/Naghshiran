@@ -54,9 +54,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const data = Number.isSafeInteger(code) ? await load(code) : null;
   if (!data) return { title: "محصول پیدا نشد", robots: { index: false } };
   const { product } = data;
-  const specs = specsOf(product.description).slice(0, 3).join("، ");
+  const specs = specsOf(product.description).filter((s) => !/شماره سریال|سریال/i.test(s)).slice(0, 3).join("، ");
   const price = product.price > 0 ? ` قیمت: ${faNum(product.price)} تومان.` : " برای استعلام قیمت تماس بگیرید.";
-  const description = `خرید ${product.name} از فروشگاه نقشیران. ${specs}.${price} ارسال به سراسر کشور و تحویل حضوری در اصفهان.`.slice(0, 300);
+  const rawDescription = `خرید ${product.name} از فروشگاه نقشیران. ${specs}.${price} ارسال به سراسر کشور و تحویل حضوری در اصفهان.`;\n  const description = rawDescription.length <= 155 ? rawDescription : `${rawDescription.slice(0, 152).replace(/\\s+\\S*$/, "").trim()}…`;
   const image = photoVariant(product.imageUrl, "medium");
   return {
     title: `${product.name} | خرید از نقشیران`,
