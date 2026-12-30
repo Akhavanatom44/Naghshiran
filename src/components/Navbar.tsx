@@ -18,7 +18,8 @@ const links = [
   { href: "/#shop", label: "فروشگاه" },
   { href: "/#special-offers", label: "تخفیف‌های ویژه" },
   { href: "/orders", label: "سفارش‌های من" },
-  { href: "/contact", label: "تماس با ما" },\n  { href: "/guides", label: "راهنما و مقالات" },
+  { href: "/contact", label: "تماس با ما" },
+  { href: "/guides", label: "راهنما و مقالات" },
 ];
 
 export default function Navbar({ categories = [], announcement }: { categories?: MegaCategory[]; announcement?: { enabled: boolean; text: string } }) {
