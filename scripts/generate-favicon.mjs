@@ -2,7 +2,6 @@ import sharp from "sharp";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 
-const root = resolve(".");
 const assetDir = resolve("scripts/assets");
 const publicDir = resolve("public");
 const brandDir = resolve("public/images/nq");
