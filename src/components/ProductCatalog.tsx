@@ -110,11 +110,30 @@ export default function ProductCatalog({ products, initialQuery = "", initialCat
           <div className="st"><h2 id="cats-title">دسته‌بندی تجهیزات</h2></div>
           <div className="cc-row">
             {[ALL, ...categories].map((c) => {
+              const art = categoryArt(c);
               const tile = (
                 <>
                   <i className={c === ALL ? "all" : ""}>
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={`${IMG}${categoryArt(c)}`} alt="" width={120} height={120} loading="lazy" decoding="async" className="cc-im" />
+                    <span className="cc-img-window">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={`${IMG}category-sheet.webp`}
+                        alt={art.alt}
+                        width={576}
+                        height={432}
+                        loading="lazy"
+                        decoding="async"
+                        className="cc-im"
+                        style={{
+                          position: "absolute",
+                          width: "400%",
+                          height: "300%",
+                          maxWidth: "none",
+                          left: `-${art.column * 100}%`,
+                          top: `-${art.row * 100}%`,
+                        }}
+                      />
+                    </span>
                   </i>
                   <span>{c}</span>
                 </>
