@@ -3,7 +3,7 @@ export default function Logo({ size = 40 }: { size?: number }) {
     // Self-hosted photographic equipment image; no vector/SVG artwork.
     // eslint-disable-next-line @next/next/no-img-element
     <img
-      src="/images/nq/login-totalstation.png"
+      src="/images/nq/profile.webp"
       alt="نقشیران؛ تجهیزات نقشه‌برداری"
       width={size}
       height={size}
