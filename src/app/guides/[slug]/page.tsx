@@ -21,7 +21,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     openGraph: {
       type: "article", locale: "fa_IR", siteName: "نقشیران",
       title: article.title, description: article.description, url: `/guides/${article.slug}`,
-      images: [{ url: article.image, width: 1200, height: 630, alt: article.title }]
+      images: [{ url: article.image, alt: article.title }]
     },
     twitter: { card: "summary_large_image", title: article.title, description: article.description, images: [article.image] }
   };
