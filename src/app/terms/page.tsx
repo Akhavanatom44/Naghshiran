@@ -5,7 +5,7 @@ export const metadata: Metadata = {
   title: "قوانین و شرایط خرید | نقشیران",
   description: "قوانین ثبت سفارش، بررسی موجودی و قیمت، پرداخت، ارسال و شرایط ضمانت تجهیزات نقشه‌برداری در فروشگاه نقشیران.",
   alternates: { canonical: "/terms" },
-  openGraph: { type: "website", locale: "fa_IR", siteName: "نقشیران", title: "قوانین و شرایط خرید | نقشیران", description: "شرایط خرید و ثبت سفارش از فروشگاه نقشیران.", url: "/terms" },
+  openGraph: { type: "website", locale: "fa_IR", siteName: "نقشیران", title: "قوانین و شرایط خرید | نقشیران", description: "شرایط خرید و ثبت سفارش از فروشگاه نقشیران.", url: "/terms", images: [{ url: "/images/nq/og.jpg", width: 1200, height: 630, alt: "فروشگاه تجهیزات نقشه‌برداری نقشیران" }] },
 };
 
 export default function TermsPage() {
