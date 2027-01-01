@@ -5,8 +5,8 @@ export const metadata: Metadata = {
   title: "درباره نقشیران | فروشگاه تجهیزات نقشه‌برداری اصفهان",
   description: "آشنایی با فروشگاه نقشیران؛ عرضه‌کننده تجهیزات نقشه‌برداری و ژئوماتیک، از توتال استیشن و ترازیاب تا GPS و ابزارهای اندازه‌گیری در اصفهان.",
   alternates: { canonical: "/about" },
-  openGraph: { type: "website", locale: "fa_IR", siteName: "نقشیران", title: "درباره نقشیران", description: "آشنایی با فروشگاه تخصصی تجهیزات نقشه‌برداری نقشیران در اصفهان.", url: "/about" },
-  twitter: { card: "summary", title: "درباره نقشیران | فروشگاه تجهیزات نقشه‌برداری", description: "آشنایی با فروشگاه نقشیران و گروه تجهیزات نقشه‌برداری و ژئوماتیک." },
+  openGraph: { type: "website", locale: "fa_IR", siteName: "نقشیران", title: "درباره نقشیران", description: "آشنایی با فروشگاه تخصصی تجهیزات نقشه‌برداری نقشیران در اصفهان.", url: "/about", images: [{ url: "/images/nq/og.jpg", width: 1200, height: 630, alt: "فروشگاه تجهیزات نقشه‌برداری نقشیران" }] },
+  twitter: { card: "summary_large_image", title: "درباره نقشیران | فروشگاه تجهیزات نقشه‌برداری", description: "آشنایی با فروشگاه نقشیران و گروه تجهیزات نقشه‌برداری و ژئوماتیک.", images: ["/images/nq/og.jpg"] },
 };
 
 export default function AboutPage() {
