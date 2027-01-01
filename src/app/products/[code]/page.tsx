@@ -46,6 +46,12 @@ async function loadProduct(code: number): Promise<{ product: ProductForCard; rel
 
 const load = cache(loadProduct);
 
+const compactProductTitle = (value: string) => {
+  const clean = value.replace(/\s+/g, " ").trim();
+  if (clean.length <= 58) return clean;
+  return clean.slice(0, 57).replace(/\s+\S*$/, "").trim() + "…";
+};
+
 const specsOf = (description: string) =>
   description.replace(/^کد محصول:[^—]*—\s*/, "").split(/\s*\|\s*|\n+/).map((s) => s.trim()).filter(Boolean);
 
@@ -60,7 +66,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const description = rawDescription.length <= 155 ? rawDescription : `${rawDescription.slice(0, 152).replace(/\s+\S*$/, "").trim()}…`;
   const image = photoVariant(product.imageUrl, "medium");
   return {
-    title: `${product.name} | خرید از نقشیران`,
+    title: `${compactProductTitle(product.name)} | نقشیران`,
     description,
     alternates: { canonical: `/products/${product.code}` },
     openGraph: { type: "website", locale: "fa_IR", siteName: "نقشیران", title: product.name, description, url: `/products/${product.code}`, images: [{ url: image, alt: product.name }] },
