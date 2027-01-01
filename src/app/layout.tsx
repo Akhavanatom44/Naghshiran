@@ -99,7 +99,10 @@ export async function generateMetadata(): Promise<Metadata> {
     robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 } },
     ...(config.seo.googleVerification ? { verification: { google: config.seo.googleVerification } } : {}),
     icons: {
-      icon: [{ url: "/icon-512.png", type: "image/png", sizes: "512x512" }],
+      icon: [
+        { url: "/favicon.ico", type: "image/x-icon", sizes: "16x16 24x24 32x32 48x48 64x64 128x128 256x256" },
+        { url: "/icon-512.png", type: "image/png", sizes: "512x512" },
+      ],
       shortcut: "/favicon.ico",
       apple: [{ url: "/icon-192.png", type: "image/png", sizes: "192x192" }],
     },

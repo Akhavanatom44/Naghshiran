@@ -30,7 +30,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
       name: "نقشیران",
       description: "فروشگاه تخصصی تجهیزات نقشه‌برداری و ژئوماتیک در اصفهان",
       url: site,
-      logo: `${site}/images/nq/logo.webp`,
+      logo: `${site}/images/nq/login-totalstation.png`,
       image: `${site}/images/nq/og.jpg`,
       telephone: "+989131147897",
       address: { "@type": "PostalAddress", streetAddress: ADDRESS.replace(/^اصفهان[،,]\s*/, ""), addressLocality: "اصفهان", addressRegion: "اصفهان", addressCountry: "IR" },

@@ -823,3 +823,33 @@ body:has(.au) nav[aria-label="ناوبری موبایل"] { display: none !impor
 
 /* requestAnimationFrame drives the marquee; avoid per-frame smooth-scroll easing. */
 .nq-offer-viewport { scroll-behavior: auto !important; }
+
+
+/* Photographic total-station image for login/register; remove the old vector dial ring. */
+.au-camera-wrap::after { display: none !important; }
+@media (min-width: 900px) {
+  .au-visual {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    justify-items: center;
+    gap: 12px;
+    padding: 24px;
+  }
+  .au-brand {
+    grid-column: 1;
+    grid-row: 1;
+    justify-self: center;
+  }
+  .au-camera-wrap {
+    grid-column: 1;
+    grid-row: 2;
+    width: min(320px, 100%);
+    height: min(440px, calc(100svh - 220px));
+    justify-self: center;
+    align-self: center;
+  }
+  .au-camera-wrap::before {
+    width: 96%;
+    background: radial-gradient(circle, rgba(255,179,0,.18), rgba(47,128,237,.10) 52%, transparent 74%);
+  }
+}
