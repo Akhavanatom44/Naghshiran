@@ -5,7 +5,7 @@ export const metadata: Metadata = {
   title: "سیاست حریم خصوصی | نقشیران",
   description: "نحوه دریافت و استفاده از اطلاعات حساب، تماس، نشانی سفارش و رسید پرداخت در فروشگاه تجهیزات نقشه‌برداری نقشیران.",
   alternates: { canonical: "/privacy" },
-  openGraph: { type: "website", locale: "fa_IR", siteName: "نقشیران", title: "حریم خصوصی | نقشیران", description: "اطلاعات مربوط به حریم خصوصی و داده‌های سفارش در نقشیران.", url: "/privacy" },
+  openGraph: { type: "website", locale: "fa_IR", siteName: "نقشیران", title: "حریم خصوصی | نقشیران", description: "اطلاعات مربوط به حریم خصوصی و داده‌های سفارش در نقشیران.", url: "/privacy", images: [{ url: "/images/nq/og.jpg", width: 1200, height: 630, alt: "فروشگاه تجهیزات نقشه‌برداری نقشیران" }] },
 };
 
 export default function PrivacyPage() {

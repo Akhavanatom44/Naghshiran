@@ -24,7 +24,9 @@
     "deploy:fresh": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
     "test:seller": "tsx tests/seller-smoke.ts",
     "catalog:nq-images": "node scripts/generate-nq-product-images.mjs",
-    "predev": "node scripts/generate-favicon.mjs"
+    "predev": "node scripts/generate-favicon.mjs",
+    "db:update-seo-copy": "node scripts/update-seo-product-copy.mjs --remote",
+    "db:update-seo-copy:local": "node scripts/update-seo-product-copy.mjs --local"
   },
   "dependencies": {
     "@types/bcryptjs": "^2.4.6",

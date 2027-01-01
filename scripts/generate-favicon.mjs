@@ -4,13 +4,16 @@ import { dirname, resolve } from "node:path";
 
 const source = resolve("public/images/nq/login-totalstation.png");
 const target = resolve("public/favicon.ico");
+const icon192 = resolve("public/icon-192.png");
+const icon512 = resolve("public/icon-512.png");
 
 // Use the actual transparent total-station product illustration already in
 // the project. Fit into a square and resize to a crisp, lightweight 64px icon.
-const png = await sharp(await readFile(source))
-  .resize(64, 64, { fit: "contain", background: { r: 11, g: 23, b: 48, alpha: 1 } })
-  .png()
-  .toBuffer();
+const input = await readFile(source);
+const background = { r: 11, g: 23, b: 48, alpha: 1 };
+await sharp(input).resize(192, 192, { fit: "contain", background }).png().toFile(icon192);
+await sharp(input).resize(512, 512, { fit: "contain", background }).png().toFile(icon512);
+const png = await sharp(input).resize(64, 64, { fit: "contain", background }).png().toBuffer();
 
 // ICO header + one 64x64 PNG-backed image entry.
 const header = Buffer.alloc(6);

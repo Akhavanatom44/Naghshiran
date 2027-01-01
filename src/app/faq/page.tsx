@@ -5,8 +5,8 @@ export const metadata: Metadata = {
   title: "پرسش‌های متداول خرید تجهیزات نقشه‌برداری | نقشیران",
   description: "پاسخ پرسش‌های رایج درباره خرید، موجودی، پرداخت، ارسال به سراسر کشور، تحویل حضوری و شرایط ضمانت تجهیزات نقشه‌برداری از نقشیران.",
   alternates: { canonical: "/faq" },
-  openGraph: { type: "website", locale: "fa_IR", siteName: "نقشیران", title: "پرسش‌های متداول | نقشیران", description: "پاسخ پرسش‌های خرید و ارسال تجهیزات نقشه‌برداری از فروشگاه نقشیران.", url: "/faq" },
-  twitter: { card: "summary", title: "پرسش‌های متداول خرید از نقشیران", description: "پاسخ پرسش‌های رایج درباره سفارش، موجودی، پرداخت، ارسال و انتخاب تجهیزات نقشه‌برداری." }
+  openGraph: { type: "website", locale: "fa_IR", siteName: "نقشیران", title: "پرسش‌های متداول | نقشیران", description: "پاسخ پرسش‌های خرید و ارسال تجهیزات نقشه‌برداری از فروشگاه نقشیران.", url: "/faq", images: [{ url: "/images/nq/og.jpg", width: 1200, height: 630, alt: "فروشگاه تجهیزات نقشه‌برداری نقشیران" }] },
+  twitter: { card: "summary_large_image", title: "پرسش‌های متداول خرید از نقشیران", description: "پاسخ پرسش‌های رایج درباره سفارش، موجودی، پرداخت، ارسال و انتخاب تجهیزات نقشه‌برداری.", images: ["/images/nq/og.jpg"] }
 };
 
 const questions: [string, string][] = [

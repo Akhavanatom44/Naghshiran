@@ -82,11 +82,12 @@ export const viewport: Viewport = {
 };
 
 const DESCRIPTION =
-  "فروشگاه تخصصی تجهیزات نقشه‌برداری در اصفهان: توتال استیشن، تئودولیت، ترازیاب، جی‌پی‌اس، خط‌تراز لیزری و متر لیزری با ضمانت اصالت کالا. خرید آنلاین، ارسال به سراسر کشور و تحویل حضوری.";
+  "خرید تجهیزات نقشه‌برداری در اصفهان؛ توتال استیشن، تئودولیت، ترازیاب، GPS و GNSS و متر لیزری با مشاوره تخصصی و ارسال سراسری از نقشیران.";
 
 export async function generateMetadata(): Promise<Metadata> {
   const [site, config] = await Promise.all([getSiteUrl(), getSiteConfig()]);
-  const description = config.seo.description || DESCRIPTION;
+  const rawDescription = config.seo.description || DESCRIPTION;
+  const description = rawDescription.length <= 155 ? rawDescription : rawDescription.slice(0, 152).replace(/\s+\S*$/, "").trim() + "…";
   return {
     metadataBase: new URL(site),
     // Canonical URLs belong to each route. A root-level canonical would
@@ -98,9 +99,9 @@ export async function generateMetadata(): Promise<Metadata> {
     robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 } },
     ...(config.seo.googleVerification ? { verification: { google: config.seo.googleVerification } } : {}),
     icons: {
-      icon: [{ url: "/images/nq/login-totalstation.png", type: "image/png" }],
-      shortcut: "/images/nq/login-totalstation.png",
-      apple: "/images/nq/login-totalstation.png",
+      icon: [{ url: "/icon-512.png", type: "image/png", sizes: "512x512" }],
+      shortcut: "/favicon.ico",
+      apple: [{ url: "/icon-192.png", type: "image/png", sizes: "192x192" }],
     },
     manifest: "/manifest.webmanifest",
     openGraph: {

@@ -104,6 +104,7 @@ export default function ProductCatalog({ products, initialQuery = "", initialCat
         <section id="catalog-intro" className="store-intro" aria-label="معرفی فروشگاه">
           <h1>نقشیران؛ فروشگاه تخصصی تجهیزات نقشه‌برداری در اصفهان</h1>
           <p>خرید تجهیزات نقشه‌برداری، توتال استیشن، تئودولیت، ترازیاب، GPS و GNSS و متر لیزری؛ همراه با مشاهده مشخصات کالا و دریافت مشاوره پیش از خرید.</p>
+          <Link href="/services" className="mt-3 inline-flex font-bold text-[var(--brand-ink)] underline underline-offset-4">خدمات تعمیر، کالیبراسیون و اجاره تجهیزات نقشه‌برداری</Link>
         </section>
 
         <section id="categories" aria-labelledby="cats-title" className="panel scroll-mt-36">
@@ -114,7 +115,7 @@ export default function ProductCatalog({ products, initialQuery = "", initialCat
                 <>
                   <i className={c === ALL ? "all" : ""}>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={`${IMG}${categoryArt(c)}`} alt="" width={120} height={120} loading="lazy" decoding="async" className="cc-im" />
+                    <img src={c === ALL ? `${IMG}p-totalstation.webp` : products.find((p) => p.category === c)?.imageUrl || `${IMG}${categoryArt(c)}`} alt={c === ALL ? "همه محصولات" : c} width={120} height={120} loading="lazy" decoding="async" className="cc-im" />
                   </i>
                   <span>{c}</span>
                 </>
