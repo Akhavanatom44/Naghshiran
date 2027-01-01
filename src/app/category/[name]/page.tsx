@@ -65,6 +65,12 @@ export default async function CategoryPage({ params }: Props) {
   if (!data) notFound();
   const { category, items, others } = data;
   const guide = CATEGORY_GUIDES[category];
+  const relatedGuide = category === "توتال استیشن" ? "/guides/used-total-station-buying-guide"
+    : category === "ترازیاب" ? "/guides/check-auto-level"
+    : category === "تئودولیت" ? "/guides/level-vs-theodolite"
+    : category === "متر لیزری" ? "/guides/choose-laser-distance-meter"
+    : category === "جی‌پی‌اس" ? "/guides/handheld-gps-vs-multifrequency-gnss"
+    : "/guides";
   const available = items.filter((p) => p.stock > 0).length;
   const site = await getSiteUrl();
   const abs = (path: string) => `${site}${path}`;
@@ -121,6 +127,10 @@ export default async function CategoryPage({ params }: Props) {
           ) : (
             <p className="leading-8 text-[var(--muted)]">برای انتخاب دقیق {category}، مشخصات ثبت‌شده در صفحه کالا، سازگاری با ابزارهای موجود و شرایط واقعی پروژه را بررسی کنید. در صورت ابهام درباره مدل، وضعیت یا اقلام همراه، پیش از خرید از فروشگاه راهنمایی بگیرید.</p>
           )}
+        </section>
+        <section className="panel flex flex-wrap items-center justify-between gap-3 p-4" aria-label={`مقاله مرتبط با ${category}`}>
+          <p className="text-sm leading-7 text-[var(--muted)]">برای انتخاب آگاهانه‌تر، راهنمای تخصصی مرتبط با این دسته را هم مطالعه کنید.</p>
+          <Link href={relatedGuide} className="pc-btn w-auto px-5">مطالعه راهنمای تخصصی</Link>
         </section>
         <section aria-label={`کالاهای ${category}`}>
           <div className="pgrid">{items.map((p, i) => <ProductCard key={p.id} product={p} index={i} />)}</div>
