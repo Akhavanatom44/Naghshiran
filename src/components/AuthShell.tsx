@@ -17,7 +17,7 @@ export default function AuthShell({ children }: { children: ReactNode }) {
           </div>
           <div className="au-camera-wrap">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img className="au-camera" src="/images/nq/login-totalstation.svg" alt="دوربین نقشه‌برداری زردرنگ" width={390} height={560} />
+            <img className="au-camera" src="/images/nq/login-totalstation.png" alt="دوربین واقعی نقشه‌برداری نقشیران" width={250} height={360} loading="eager" decoding="async" />
           </div>
           <p className="au-coords" dir="ltr" aria-hidden="true">N 32°39′ &nbsp;·&nbsp; E 51°40′</p>
           <ul className="au-points">
