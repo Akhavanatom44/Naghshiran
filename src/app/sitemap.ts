@@ -3,6 +3,7 @@ import { getRawDb } from "@/db";
 import { CATALOG_PRODUCTS } from "@/data/catalog";
 import { getSiteUrl } from "@/lib/site-url";
 import { photoVariant } from "@/lib/image-url";
+import { GUIDE_ARTICLES } from "@/data/guides";
 
 export const dynamic = "force-dynamic";
 
