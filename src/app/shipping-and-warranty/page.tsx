@@ -6,7 +6,7 @@ export const metadata: Metadata = {
   title: "ارسال، ضمانت و شرایط خرید | نقشیران",
   description: "روش ارسال سفارش‌ها، تحویل حضوری در اصفهان و نکات مهم ضمانت و بررسی تجهیزات نقشه‌برداری از فروشگاه نقشیران.",
   alternates: { canonical: "/shipping-and-warranty" },
-  openGraph: { type: "website", locale: "fa_IR", siteName: "نقشیران", title: "ارسال و ضمانت کالا در نقشیران", description: "اطلاعات ارسال و ضمانت تجهیزات نقشه‌برداری نقشیران.", url: "/shipping-and-warranty" },
+  openGraph: { type: "website", locale: "fa_IR", siteName: "نقشیران", title: "ارسال و ضمانت کالا در نقشیران", description: "اطلاعات ارسال و ضمانت تجهیزات نقشه‌برداری نقشیران.", url: "/shipping-and-warranty", images: [{ url: "/images/nq/og.jpg", width: 1200, height: 630, alt: "فروشگاه تجهیزات نقشه‌برداری نقشیران" }] },
 };
 
 export default function ShippingAndWarrantyPage() {
